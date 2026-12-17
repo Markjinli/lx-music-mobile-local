@@ -6,6 +6,29 @@ Project versioning adheres to [Semantic Versioning](http://semver.org/).
 Commit convention is based on [Conventional Commits](http://conventionalcommits.org).
 Change log format is based on [Keep a Changelog](http://keepachangelog.com/).
 
+## [1.9.4.261217.1](https://github.com/Markjinli/lx-music-mobile-local/compare/v1.9.1.260923.1...v1.9.4.261217.1) - 2026-12-17
+
+### 本 fork
+
+- 同步原版 v1.9.4，保留本地音乐、预置自定义音源、GitHub 加密备份歌单
+- App 名称改为「LX Music M」，避免与原版冲突
+
+### 同步原版 v1.9.4
+
+- 修复音频卸载功能在启动程序后置为关闭的问题（#1225）
+
+### 同步原版 v1.9.3
+
+- 修复某些歌词时间标签解析错误的问题
+- 由于音频卸载功能在某些设备上遇到问题，该版本开始将禁用音频卸载，若它在你的设备上没有遇到播放问题，可以再次手动启用
+- 修复 wy 歌单无法加载的问题
+
+### 同步原版 v1.9.2
+
+- 修复无法打开 kg 歌单的问题
+- 修复打开某些 kg 歌单时歌曲丢失的问题
+- 默认禁用音频卸载
+
 ## [1.9.1.260923.1](https://github.com/Markjinli/lx-music-mobile-local/compare/v1.9.0.260919.2...v1.9.1.260923.1) - 2026-09-23
 
 ### 本 fork

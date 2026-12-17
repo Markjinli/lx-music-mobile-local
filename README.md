@@ -1,6 +1,6 @@
 <p align="center"><a href="https://github.com/lyswhut/lx-music-mobile"><img width="200" src="https://github.com/lyswhut/lx-music-mobile/blob/master/doc/images/icon.png" alt="lx-music logo"></a></p>
 
-<h1 align="center">LX Music 移动版</h1>
+<h1 align="center">LX Music M 移动版</h1>
 
 <p align="center">
   <a href="https://github.com/lyswhut/lx-music-mobile/releases"><img src="https://img.shields.io/github/release/lyswhut/lx-music-mobile" alt="Release version"></a>
@@ -18,7 +18,7 @@
 
 ## Fork 说明
 
-本仓库是 [lyswhut/lx-music-mobile](https://github.com/lyswhut/lx-music-mobile) 的 Fork 版本，当前基于原版 **v1.9.1**，版本号 **1.9.1.260923.1**。
+本仓库是 [lyswhut/lx-music-mobile](https://github.com/lyswhut/lx-music-mobile) 的 Fork 版本，当前基于原版 **v1.9.4**，版本号 **1.9.4.261217.1**。
 
 **与原版的差异：**
 
@@ -26,6 +26,7 @@
 - **预置自定义音源**：启动时确保 8 个内置自定义源存在；内置脚本有变化时**原地更新**（保持 id 不变，不会影响已选中的音源），用户自己导入的音源不受影响。内置源被删除后会在下次启动时重新加入。
 - **GitHub 加密备份歌单**：在备份与恢复页登录 GitHub，将歌单加密上传到私密仓库 `lx-music-playlist-backup`。
 - **应用内更新**读取本仓库 GitHub Releases。
+- **App 名称**：显示名为「LX Music M」，与原版区分。
 - 功能实现尽量保持低侵入性，大部分为新增代码，便于后续跟随上游更新。
 
 **改动文件清单：**
@@ -48,7 +49,7 @@
 
 ## 下载
 
-> APK 由 GitHub Actions 自动构建，使用 debug 签名。安装前需先卸载原版 LX Music。
+> APK 由 GitHub Actions 自动构建，使用正式签名（LX Music M）。安装前需先卸载原版 LX Music。
 
 | 版本 | 下载 |
 |---|---|

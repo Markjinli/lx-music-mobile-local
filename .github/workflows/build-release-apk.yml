@@ -61,14 +61,15 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.PACKAGE_VERSION }}
-          name: v${{ env.PACKAGE_VERSION }} (支持本地音乐版)
+          name: v${{ env.PACKAGE_VERSION }} (LX Music M · 支持本地音乐版)
           body: |
-            ## LX Music 移动版 v${{ env.PACKAGE_VERSION }}（支持本地音乐）
+            ## LX Music M 移动版 v${{ env.PACKAGE_VERSION }}（支持本地音乐）
 
             在原版基础上新增**本地音乐**功能：在设置中选择本地文件夹并扫描音频文件，自动创建"本地音乐"列表。
 
             ### 与原版差异
             - 新增「本地音乐」扫描导入功能
+            - App 名称改为「LX Music M」，避免与原版冲突
             - 详细改动见 [README](https://github.com/Markjinli/lx-music-mobile-local#fork-说明)
 
             ### 安装说明
