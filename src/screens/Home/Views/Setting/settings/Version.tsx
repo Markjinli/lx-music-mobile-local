@@ -1,5 +1,5 @@
 import { memo, useState, useEffect } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { AppState, Platform, StyleSheet, View } from 'react-native'
 
 import Section from '../components/Section'
 import SubTitle from '../components/SubTitle'
@@ -10,6 +10,45 @@ import { useI18n } from '@/lang'
 import { useVersionDownloadProgressUpdated, useVersionInfo } from '@/store/version/hook'
 import Text from '@/components/common/Text'
 import { checkUpdate, showModal } from '@/core/version'
+import { canInstallApks, openInstallSettings, testApkInstall } from '@/utils/nativeModules/utils'
+import { toast } from '@/utils/tools'
+
+const InstallPermission = memo(() => {
+  const t = useI18n()
+  const [status, setStatus] = useState<'loading' | 'install_allowed' | 'install_denied' | 'install_unknown'>('loading')
+
+  useEffect(() => {
+    const refresh = () => {
+      void canInstallApks().then(allowed => {
+        setStatus(allowed ? 'install_allowed' : 'install_denied')
+      }).catch(() => { setStatus('install_unknown') })
+    }
+    refresh()
+    const subscription = AppState.addEventListener('change', state => {
+      if (state == 'active') refresh()
+    })
+    return () => { subscription.remove() }
+  }, [])
+
+  const openSettings = () => {
+    void openInstallSettings().catch(() => { toast(t('install_settings_error'), 'long') })
+  }
+  const test = () => {
+    void testApkInstall().catch(() => { toast(t('install_test_error'), 'long') })
+  }
+
+  return (
+    <SubTitle title={`${t('install_permission')} · ${t(status)}`}>
+      <View style={styles.desc}>
+        <Text size={14}>{t('install_test_tip')}</Text>
+      </View>
+      <View style={styles.btn}>
+        <Button onPress={openSettings}>{t('install_settings')}</Button>
+        <Button onPress={test}>{t('install_test')}</Button>
+      </View>
+    </SubTitle>
+  )
+})
 
 const currentVer = process.versions.app
 export default memo(() => {
@@ -79,6 +118,7 @@ export default memo(() => {
           <Button onPress={handleOpenVersionModal}>{t('setting_version_show_ver_modal')}</Button>
         </View>
       </SubTitle>
+      {Platform.OS == 'android' ? <InstallPermission /> : null}
     </Section>
   )
 })
@@ -89,5 +129,7 @@ const styles = StyleSheet.create({
   },
   btn: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    rowGap: 8,
   },
 })

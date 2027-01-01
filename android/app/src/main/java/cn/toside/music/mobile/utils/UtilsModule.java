@@ -11,6 +11,7 @@ import android.net.Uri;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 import android.os.Build;
+import android.provider.Settings;
 import android.util.Log;
 import android.view.Window;
 import android.view.WindowManager;
@@ -29,6 +30,8 @@ import com.facebook.react.bridge.WritableMap;
 import com.facebook.react.bridge.WritableNativeArray;
 
 import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.util.Locale;
 import java.util.Objects;
 
@@ -126,50 +129,79 @@ public class UtilsModule extends ReactContextBaseJavaModule {
   }
 
   @ReactMethod
+  public void canInstallApks(Promise promise) {
+    try {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        promise.resolve(reactContext.getPackageManager().canRequestPackageInstalls());
+      } else {
+        promise.resolve(Settings.Secure.getInt(reactContext.getContentResolver(),
+          Settings.Secure.INSTALL_NON_MARKET_APPS) == 1);
+      }
+    } catch (Exception e) {
+      promise.reject("INSTALL_PERMISSION", e);
+    }
+  }
+
+  @ReactMethod
+  public void openInstallSettings(Promise promise) {
+    Intent intent = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+      ? new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + reactContext.getPackageName()))
+      : new Intent(Settings.ACTION_SECURITY_SETTINGS);
+    try {
+      reactContext.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+      promise.resolve(null);
+    } catch (RuntimeException e) {
+      promise.reject("INSTALL_SETTINGS", e);
+    }
+  }
+
+  @ReactMethod
+  public void testApkInstall(Promise promise) {
+    // Before Android 7 the installer needs a file URI it can read directly.
+    try {
+      File dir = Build.VERSION.SDK_INT >= 24 ? reactContext.getCacheDir() : reactContext.getExternalCacheDir();
+      if (dir == null) {
+        promise.reject("INSTALL_TEST", "Cache directory unavailable");
+        return;
+      }
+      File apk = new File(dir, "install-test.apk");
+      try (InputStream input = reactContext.getAssets().open("install-test.apk");
+           FileOutputStream output = new FileOutputStream(apk)) {
+        byte[] buffer = new byte[4096];
+        int count;
+        while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+      }
+      installApk(apk.getAbsolutePath(), reactContext.getPackageName() + ".provider", promise);
+    } catch (Exception e) {
+      promise.reject("INSTALL_TEST", e);
+    }
+  }
+
+  @ReactMethod
   public void installApk(String filePath, String fileProviderAuthority, Promise promise) {
     // https://github.com/mikehardy/react-native-update-apk/blob/master/android/src/main/java/net/mikehardy/rnupdateapk/RNUpdateAPK.java
     File file = new File(filePath);
     if (!file.exists()) {
-      Log.e("Utils", "installApk: file doe snot exist '" + filePath + "'");
-      // FIXME this should take a promise and fail it
-      promise.reject("Utils", "installApk: file doe snot exist '" + filePath + "'");
+      promise.reject("Utils", "APK file does not exist");
       return;
     }
 
-    if (Build.VERSION.SDK_INT >= 24) {
-      // API24 and up has a package installer that can handle FileProvider content:// URIs
-      Uri contentUri;
-      try {
-        contentUri = FileProvider.getUriForFile(getReactApplicationContext(), fileProviderAuthority, file);
-      } catch (Exception e) {
-        // FIXME should be a Promise.reject really
-        Log.e("Utils", "installApk exception with authority name '" + fileProviderAuthority + "'", e);
-        promise.reject("Utils", "installApk exception with authority name '" + fileProviderAuthority + "'");
-        return;
-        // throw e;
+    try {
+      Intent intent;
+      if (Build.VERSION.SDK_INT >= 24) {
+        Uri contentUri = FileProvider.getUriForFile(reactContext, fileProviderAuthority, file);
+        intent = new Intent(Intent.ACTION_INSTALL_PACKAGE, contentUri);
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        intent.putExtra(Intent.EXTRA_INSTALLER_PACKAGE_NAME, reactContext.getPackageName());
+      } else {
+        file.setReadable(true, false);
+        intent = new Intent(Intent.ACTION_VIEW);
+        intent.setDataAndType(Uri.fromFile(file), "application/vnd.android.package-archive");
       }
-      Intent installApp = new Intent(Intent.ACTION_INSTALL_PACKAGE);
-      installApp.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-      installApp.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-      installApp.setData(contentUri);
-      installApp.putExtra(Intent.EXTRA_INSTALLER_PACKAGE_NAME, reactContext.getApplicationInfo().packageName);
-      reactContext.startActivity(installApp);
+      reactContext.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
       promise.resolve(null);
-    } else {
-      // Old APIs do not handle content:// URIs, so use an old file:// style
-      String cmd = "chmod 777 " + file;
-      try {
-        Runtime.getRuntime().exec(cmd);
-      } catch (Exception e) {
-        // e.printStackTrace();
-        Log.e("Utils", "installApk exception : " + e.getMessage(), e);
-        promise.reject("Utils", e.getMessage());
-      }
-      Intent intent = new Intent(Intent.ACTION_VIEW);
-      intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-      intent.setDataAndType(Uri.parse("file://" + file), "application/vnd.android.package-archive");
-      reactContext.startActivity(intent);
-      promise.resolve(null);
+    } catch (RuntimeException e) {
+      promise.reject("INSTALL_APK", e);
     }
   }
 
@@ -382,4 +414,3 @@ public class UtilsModule extends ReactContextBaseJavaModule {
     }).start();
   }
 }
-

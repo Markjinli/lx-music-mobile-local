@@ -6,6 +6,12 @@ Project versioning adheres to [Semantic Versioning](http://semver.org/).
 Commit convention is based on [Conventional Commits](http://conventionalcommits.org).
 Change log format is based on [Keep a Changelog](http://keepachangelog.com/).
 
+## [1.9.5.270101.1](https://github.com/Markjinli/lx-music-mobile-local/compare/v1.9.4.261217.1...v1.9.5.270101.1) - 2027-01-01
+
+- 同步上游 v1.9.5，修复网易云音乐（wy）搜索歌曲时结果为空的问题。
+- 应用更名为「M音乐」，保留原包名与正式签名。
+- 在「设置 → 软件更新」新增安装权限检查和内置测试 APK。看到系统安装确认页后点「取消」即可，无需安装。
+
 ## [1.9.4.261217.1](https://github.com/Markjinli/lx-music-mobile-local/compare/v1.9.1.260923.1...v1.9.4.261217.1) - 2026-12-17
 
 ### 本 fork

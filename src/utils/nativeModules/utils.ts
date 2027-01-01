@@ -8,6 +8,10 @@ export const getSupportedAbis = UtilsModule.getSupportedAbis
 
 export const installApk = (filePath: string, fileProviderAuthority: string) => UtilsModule.installApk(filePath, fileProviderAuthority)
 
+export const canInstallApks = UtilsModule.canInstallApks as () => Promise<boolean>
+export const openInstallSettings = UtilsModule.openInstallSettings as () => Promise<void>
+export const testApkInstall = UtilsModule.testApkInstall as () => Promise<void>
+
 
 export const screenkeepAwake = () => {
   if (global.lx.isScreenKeepAwake) return

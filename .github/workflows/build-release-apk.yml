@@ -51,6 +51,11 @@ jobs:
         run: |
           PACKAGE_VERSION=$(node -p "require('./package.json').version")
           echo "PACKAGE_VERSION=$PACKAGE_VERSION" >> $GITHUB_ENV
+          {
+            echo 'RELEASE_NOTES<<END_NOTES'
+            node -p "require('./publish/version.json').desc"
+            echo 'END_NOTES'
+          } >> "$GITHUB_ENV"
 
       - name: Generate file MD5
         run: |
@@ -61,16 +66,14 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.PACKAGE_VERSION }}
-          name: v${{ env.PACKAGE_VERSION }} (LX Music M · 支持本地音乐版)
+          name: v${{ env.PACKAGE_VERSION }} (M音乐 · 支持本地音乐版)
           body: |
-            ## LX Music M 移动版 v${{ env.PACKAGE_VERSION }}（支持本地音乐）
+            ## M音乐 移动版 v${{ env.PACKAGE_VERSION }}（支持本地音乐）
 
-            在原版基础上新增**本地音乐**功能：在设置中选择本地文件夹并扫描音频文件，自动创建"本地音乐"列表。
+            ### 本次更新
+            ${{ env.RELEASE_NOTES }}
 
-            ### 与原版差异
-            - 新增「本地音乐」扫描导入功能
-            - App 名称改为「LX Music M」，避免与原版冲突
-            - 详细改动见 [README](https://github.com/Markjinli/lx-music-mobile-local#fork-说明)
+            保留本地音乐、预置自定义音源和 GitHub 加密歌单备份。
 
             ### 安装说明
             - 本版为**正式签名**构建（非 debug），可直接在应用内更新。
