@@ -6,6 +6,11 @@ Project versioning adheres to [Semantic Versioning](http://semver.org/).
 Commit convention is based on [Conventional Commits](http://conventionalcommits.org).
 Change log format is based on [Keep a Changelog](http://keepachangelog.com/).
 
+## [1.9.5.270101.2](https://github.com/Markjinli/lx-music-mobile-local/compare/v1.9.5.270101.1...v1.9.5.270101.2) - 2027-01-01
+
+- 移除已失效的内置自定义音源「聚合API接口 (CF)」，升级后会自动清理。
+- 保留其他 7 个内置音源、本地音乐、预置自定义音源和 GitHub 加密歌单备份。
+
 ## [1.9.5.270101.1](https://github.com/Markjinli/lx-music-mobile-local/compare/v1.9.4.261217.1...v1.9.5.270101.1) - 2027-01-01
 
 - 同步上游 v1.9.5，修复网易云音乐（wy）搜索歌曲时结果为空的问题。

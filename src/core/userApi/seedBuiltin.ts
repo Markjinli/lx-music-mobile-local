@@ -1,7 +1,7 @@
 import { Platform } from 'react-native'
 import { getData, saveData, saveDataMultiple } from '@/plugins/storage'
 import { storageDataPrefix } from '@/config/constant'
-import { addUserApi, getUserApiList, getUserApiScript } from '@/utils/data'
+import { addUserApi, getUserApiList, getUserApiScript, removeUserApi } from '@/utils/data'
 import { readAssetFile } from '@/utils/fs'
 
 const MAX_USER_API = 20
@@ -10,12 +10,17 @@ const ASSET_DIR = 'lx-builtin-user-api'
 const BUILTIN_USER_APIS = [
   { id: 'qdy', file: 'qdy.js', name: '全豆要[聚合音源]' },
   { id: 'ikun', file: 'ikun.js', name: 'ikun音源' },
-  { id: 'juhe', file: 'juhe.js', name: '聚合API接口 (CF)' },
   { id: 'sixyin', file: 'sixyin.js', name: '六音音源' },
   { id: 'flower', file: 'flower.js', name: '野花🌷' },
   { id: 'grass', file: 'grass.js', name: '野草🌾' },
   { id: 'lx', file: 'lx.js', name: '[独家音源]' },
   { id: 'huibq', file: 'huibq.js', name: 'Huibq_lxmusic源' },
+] as const
+
+// 已下架的内置音源：升级后从用户列表里移除，并清掉内置映射记录。
+// 只处理内置注入过的（有映射记录）或同名的那一条，不影响其他自定义音源。
+const REMOVED_BUILTIN_USER_APIS: Array<{ id: string, names: string[] }> = [
+  { id: 'juhe', names: ['聚合API接口 (CF)'] },
 ] as const
 
 /*
@@ -64,6 +69,23 @@ export const seedBuiltinUserApis = async(): Promise<LX.UserApi.UserApiInfo[]> =>
   const idMap = await getData<BuiltinIdMap>(storageDataPrefix.builtinUserApiMap) ?? {}
   const nextIdMap = { ...idMap }
   let idMapChanged = false
+
+  for (const item of REMOVED_BUILTIN_USER_APIS) {
+    const mappedId = nextIdMap[item.id]
+    if (mappedId != null) {
+      delete nextIdMap[item.id]
+      idMapChanged = true
+    }
+    const removedIds = list
+      .filter(api => api.id === mappedId || item.names.includes(api.name))
+      .map(api => api.id)
+    if (!removedIds.length) continue
+    const removedSet = new Set(removedIds)
+    for (let index = list.length - 1; index > -1; index--) {
+      if (removedSet.has(list[index].id)) list.splice(index, 1)
+    }
+    await removeUserApi(removedIds)
+  }
 
   for (const item of BUILTIN_USER_APIS) {
     let script = ''
