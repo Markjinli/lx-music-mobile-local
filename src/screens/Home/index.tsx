@@ -7,6 +7,9 @@ import Vertical from './Vertical'
 import Horizontal from './Horizontal'
 import { navigations } from '@/navigation'
 import settingState from '@/store/setting/state'
+import NextHome from '@/ui-next'
+import { ElderHome } from '@/ui-next/elder/ElderHome'
+import { useUiMode } from '@/ui-next/uiMode'
 
 
 interface Props {
@@ -16,15 +19,23 @@ interface Props {
 
 export default ({ componentId }: Props) => {
   const isHorizontalMode = useHorizontalMode()
+  const uiMode = useUiMode()
   useEffect(() => {
     setComponentId(COMPONENT_IDS.home, componentId)
     // eslint-disable-next-line react-hooks/exhaustive-deps
 
-    if (settingState.setting['player.startupPushPlayDetailScreen']) {
+    if (
+      settingState.setting['player.startupPushPlayDetailScreen'] &&
+      !settingState.setting['common.useNewUi'] &&
+      !settingState.setting['common.useElderUi']
+    ) {
       navigations.pushPlayDetailScreen(componentId, true)
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  if (uiMode === 'elder') return <ElderHome />
+  if (uiMode === 'modern') return <NextHome />
 
   return (
     <PageContent>

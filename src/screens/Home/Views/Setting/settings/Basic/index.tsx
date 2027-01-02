@@ -18,6 +18,7 @@ import IsShowBackBtn from './IsShowBackBtn'
 import IsShowExitBtn from './IsShowExitBtn'
 import DrawerLayoutPosition from './DrawerLayoutPosition'
 import { useI18n } from '@/lang/i18n'
+import UiMode from '@/ui-next/settings/UiMode'
 
 export default memo(() => {
   const t = useI18n()
@@ -27,6 +28,7 @@ export default memo(() => {
     <Section title={t('setting_basic')}>
       <IsStartupAutoPlay />
       <IsStartupPushPlayDetailScreen />
+      <UiMode />
       <IsShowBackBtn />
       <IsShowExitBtn />
       <IsAutoHidePlayBar />

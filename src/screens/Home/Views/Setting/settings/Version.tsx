@@ -10,7 +10,7 @@ import { useI18n } from '@/lang'
 import { useVersionDownloadProgressUpdated, useVersionInfo } from '@/store/version/hook'
 import Text from '@/components/common/Text'
 import { checkUpdate, showModal } from '@/core/version'
-import { canInstallApks, openInstallSettings, testApkInstall } from '@/utils/nativeModules/utils'
+import { canInstallApks, openInstallSettings } from '@/utils/nativeModules/utils'
 import { toast } from '@/utils/tools'
 
 const InstallPermission = memo(() => {
@@ -33,18 +33,10 @@ const InstallPermission = memo(() => {
   const openSettings = () => {
     void openInstallSettings().catch(() => { toast(t('install_settings_error'), 'long') })
   }
-  const test = () => {
-    void testApkInstall().catch(() => { toast(t('install_test_error'), 'long') })
-  }
-
   return (
     <SubTitle title={`${t('install_permission')} · ${t(status)}`}>
-      <View style={styles.desc}>
-        <Text size={14}>{t('install_test_tip')}</Text>
-      </View>
       <View style={styles.btn}>
         <Button onPress={openSettings}>{t('install_settings')}</Button>
-        <Button onPress={test}>{t('install_test')}</Button>
       </View>
     </SubTitle>
   )

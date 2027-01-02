@@ -14,6 +14,8 @@ const defaultSetting: LX.AppSetting = {
   'common.showExitBtn': true,
   'common.useSystemFileSelector': true,
   'common.alwaysKeepStatusbarHeight': false,
+  'common.useNewUi': false,
+  'common.useElderUi': false,
 
   'player.startupAutoPlay': false,
   'player.startupPushPlayDetailScreen': false,
@@ -26,6 +28,8 @@ const defaultSetting: LX.AppSetting = {
   'player.timeoutExit': '',
   'player.timeoutExitPlayed': true,
   'player.isAutoCleanPlayedList': false,
+  'player.isAutoDownload': true,
+  'player.isAutoSwitchSource': true,
   'player.isHandleAudioFocus': true,
   'player.isEnableAudioOffload': false,
   'player.isShowLyricTranslation': false,

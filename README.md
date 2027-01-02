@@ -18,15 +18,18 @@
 
 ## Fork 说明
 
-本仓库是 [lyswhut/lx-music-mobile](https://github.com/lyswhut/lx-music-mobile) 的 Fork 版本，当前基于原版 **v1.9.5**，版本号 **1.9.5.270101.2**。
+本仓库是 [lyswhut/lx-music-mobile](https://github.com/lyswhut/lx-music-mobile) 的 Fork 版本，当前基于原版 **v1.9.5**，版本号 **1.9.5.270102.3**。
 
 **与原版的差异：**
 
 - **新增「本地音乐」功能**：在设置中可选择本地文件夹并扫描音频文件，自动创建"本地音乐"列表，支持完整标签信息读取，缺失信息自动用占位数据填充。
+- **可切换界面风格**：在「设置 → 基本设置 → 界面风格」或「我的 → 界面风格」切换；提供经典界面、新版界面（歌单 / 热门 / 搜索 / 我的、迷你播放条、全屏播放页与播放队列）和简洁大字版（听过的歌 / 搜索 / 播放）；详见 [docs/ui-next.md](docs/ui-next.md)。
+- **播放时自动下载**：默认开启，可在「设置 → 播放设置」关闭；在线歌曲开始播放时自动保存到 `Music/M音乐`（文件名按「歌名 - 歌手」等设置生成，已存在则跳过）。
+- **播放音源自动切换**：默认开启，可在「设置 → 播放设置」关闭；每个音源最多等待 5 秒，失败后依次切换下一个音源；全部音源失败后，在其他音乐平台查找同名同歌手歌曲继续播放，找不到时提示「加载失败」。
 - **预置自定义音源**：启动时确保 7 个内置自定义源存在；内置脚本有变化时**原地更新**（保持 id 不变，不会影响已选中的音源），用户自己导入的音源不受影响。内置源被删除后会在下次启动时重新加入。已下架的「聚合API接口 (CF)」会在升级启动时自动移除。
 - **GitHub 加密备份歌单**：在备份与恢复页登录 GitHub，将歌单加密上传到私密仓库 `lx-music-playlist-backup`。
 - **应用内更新**读取本仓库 GitHub Releases。
-- **安装权限测试** 在「设置 → 软件更新」查看授权状态、打开系统设置或试用内置测试 APK。看到安装确认页后点取消即可。
+- **安装权限** 在「设置 → 软件更新」查看未知来源安装权限状态并打开系统设置。
 - **App 名称**：显示名为「M音乐」，与原版区分。
 - 功能实现尽量保持低侵入性，大部分为新增代码，便于后续跟随上游更新。
 
@@ -35,14 +38,23 @@
 | 类型 | 文件 | 说明 |
 |---|---|---|
 | ➕ 新增 | `src/core/localMusic.ts` | 扫描核心逻辑：文件夹扫描、元数据读取、调用现有 API 创建列表 |
+| ➕ 新增 | `src/ui-next/` | 可切换界面风格模块：新版界面 + 简洁大字版（长辈模式） |
+| ➕ 新增 | `src/core/music/autoSource.ts` | 播放音源自动重试：每源 5 秒超时，全部失败后查找其他平台同名同歌手歌曲 |
+| ➕ 新增 | `src/core/autoDownload.ts` | 播放时自动下载在线歌曲 |
+| ➕ 新增 | `src/screens/Home/Views/Setting/settings/Player/AutoFeatures.tsx` | 播放设置中的「自动下载」「自动切换音源」开关 |
 | ➕ 新增 | `src/screens/Home/Views/Setting/settings/LocalMusic/index.tsx` | 设置页 UI：文件夹选择器、扫描按钮、进度条 |
-| ✏️ 修改 | `src/config/defaultSetting.ts` | +2 行：添加 `localMusic.folderPath`、`localMusic.listId` 默认值 |
-| ✏️ 修改 | `src/types/app_setting.d.ts` | +8 行：添加两个字段的类型定义 |
+| ✏️ 修改 | `src/config/defaultSetting.ts` | 添加本地音乐、界面风格、自动下载、自动切换音源默认值 |
+| ✏️ 修改 | `src/types/app_setting.d.ts` | 添加本地音乐、界面风格、自动下载、自动切换音源字段类型 |
+| ✏️ 修改 | `src/screens/Home/index.tsx` | 根据界面风格渲染经典 / 新版 / 简洁大字版 |
+| ✏️ 修改 | `src/screens/Home/Views/Setting/settings/Basic/index.tsx` | 插入界面风格选择组件 |
+| ✏️ 修改 | `src/core/music/online.ts` | 在线播放地址获取改为走自动切换音源逻辑 |
+| ✏️ 修改 | `src/core/player/player.ts` | 获取到播放地址后自动触发下载；加载失败时不再重复整轮重试 |
+| ✏️ 修改 | `src/screens/Home/Views/Setting/settings/Player/index.tsx` | 插入播放设置中的自动功能开关 |
 | ✏️ 修改 | `src/screens/Home/Views/Setting/Main.tsx` | +3 行：注册 LocalMusic 设置项 |
 | ✏️ 修改 | `src/screens/Home/Views/Setting/Vertical/Main.tsx` | +3 行：注册 LocalMusic 渲染 |
-| ✏️ 修改 | `src/lang/zh-cn.json` | +14 行：中文文本 |
-| ✏️ 修改 | `src/lang/en-us.json` | +14 行：英文文本 |
-| ✏️ 修改 | `src/lang/zh-tw.json` | +14 行：繁体中文文本 |
+| ✏️ 修改 | `src/lang/zh-cn.json` | 添加本地音乐、界面风格与自动播放相关中文文本 |
+| ✏️ 修改 | `src/lang/en-us.json` | 添加本地音乐、界面风格与自动播放相关英文文本 |
+| ✏️ 修改 | `src/lang/zh-tw.json` | 添加本地音乐、界面风格与自动播放相关繁体中文文本 |
 
 **Fork 地址：** https://github.com/Markjinli/lx-music-mobile-local
 

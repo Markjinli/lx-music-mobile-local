@@ -1,6 +1,0 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="cn.toside.music.mobile.installtest"
-    android:versionCode="1" android:versionName="1.0">
-    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="35" />
-    <application android:label="M音乐安装测试" android:hasCode="false" android:allowBackup="false" />
-</manifest>

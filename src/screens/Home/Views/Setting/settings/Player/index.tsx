@@ -13,6 +13,7 @@ import IsShowLyricTranslation from './IsShowLyricTranslation'
 import IsShowLyricRoma from './IsShowLyricRoma'
 import IsS2T from './IsS2T'
 import MaxCache from './MaxCache'
+import AutoFeatures from './AutoFeatures'
 import { useI18n } from '@/lang'
 
 
@@ -23,6 +24,7 @@ export default memo(() => {
     <Section title={t('setting_player')}>
       <IsSavePlayTime />
       <IsAutoCleanPlayedList />
+      <AutoFeatures />
       <IsHandleAudioFocus />
       <IsEnableAudioOffload />
       <IsShowBluetoothLyric />

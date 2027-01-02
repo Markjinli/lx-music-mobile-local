@@ -30,8 +30,6 @@ import com.facebook.react.bridge.WritableMap;
 import com.facebook.react.bridge.WritableNativeArray;
 
 import java.io.File;
-import java.io.FileOutputStream;
-import java.io.InputStream;
 import java.util.Locale;
 import java.util.Objects;
 
@@ -152,28 +150,6 @@ public class UtilsModule extends ReactContextBaseJavaModule {
       promise.resolve(null);
     } catch (RuntimeException e) {
       promise.reject("INSTALL_SETTINGS", e);
-    }
-  }
-
-  @ReactMethod
-  public void testApkInstall(Promise promise) {
-    // Before Android 7 the installer needs a file URI it can read directly.
-    try {
-      File dir = Build.VERSION.SDK_INT >= 24 ? reactContext.getCacheDir() : reactContext.getExternalCacheDir();
-      if (dir == null) {
-        promise.reject("INSTALL_TEST", "Cache directory unavailable");
-        return;
-      }
-      File apk = new File(dir, "install-test.apk");
-      try (InputStream input = reactContext.getAssets().open("install-test.apk");
-           FileOutputStream output = new FileOutputStream(apk)) {
-        byte[] buffer = new byte[4096];
-        int count;
-        while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
-      }
-      installApk(apk.getAbsolutePath(), reactContext.getPackageName() + ".provider", promise);
-    } catch (Exception e) {
-      promise.reject("INSTALL_TEST", e);
     }
   }
 

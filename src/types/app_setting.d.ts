@@ -12,6 +12,16 @@ declare global {
       'common.isAutoTheme': boolean
 
       /**
+       * 是否使用新版界面（歌单 / 热门 / 搜索 / 我的）
+       */
+      'common.useNewUi': boolean
+
+      /**
+       * 是否使用简洁大字版界面（长辈模式）
+       */
+      'common.useElderUi': boolean
+
+      /**
        * 语言id
        */
       'common.langId': I18n['locale'] | null
@@ -160,6 +170,16 @@ declare global {
        * 点击相同列表内的歌曲切歌时是否清空已播放列表（随机模式下列表内所有歌曲会重新参与随机）
        */
       'player.isAutoCleanPlayedList': boolean
+
+      /**
+       * 播放歌曲时自动下载到 Music/M音乐
+       */
+      'player.isAutoDownload': boolean
+
+      /**
+       * 播放地址获取失败时自动切换下一个音源，全部失败后跨平台查找同名同歌手歌曲
+       */
+      'player.isAutoSwitchSource': boolean
 
       /**
        * 其他应用播放声音时是否自动暂停
@@ -373,4 +393,3 @@ declare global {
     }
   }
 }
-

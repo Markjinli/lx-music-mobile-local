@@ -1,0 +1,1058 @@
+<!doctype html>
+<html lang='zh-CN'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover'>
+<meta name='color-scheme' content='light dark'>
+<title>M音乐 · 极简老人版 Demo</title>
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', 'Segoe UI', sans-serif; background: #e9e5da; color: #1f2937; overflow: hidden; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 3px solid #1d5bbd; outline-offset: 2px; }
+input { font: inherit; }
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.icon { width: 24px; height: 24px; display: block; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.stage { min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; gap: clamp(24px, 4vw, 56px); padding: 24px; background: radial-gradient(800px 500px at 20% 10%, #f8f4e9, transparent 62%), radial-gradient(700px 500px at 85% 90%, #dfe9f7, transparent 60%), #e9e5da; }
+.notes { width: min(370px, 32vw); max-height: calc(100vh - 48px); max-height: calc(100dvh - 48px); overflow-y: auto; color: #253041; flex-shrink: 0; scrollbar-width: none; }
+.notes::-webkit-scrollbar { display: none; }
+.notes-kicker { font-size: 12px; font-weight: 800; letter-spacing: 1.5px; color: #576273; }
+.notes h1 { margin: 10px 0 12px; font-size: 34px; line-height: 1.15; font-weight: 800; letter-spacing: -.5px; color: #101827; }
+.notes .lead { margin: 0 0 18px; font-size: 15px; line-height: 1.8; color: #3d4859; }
+.notes-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.notes-actions button { height: 40px; padding: 0 14px; border-radius: 12px; background: #fff; border: 2px solid #cfc8b8; font-size: 13px; font-weight: 700; color: #253041; }
+.notes-actions button:hover { background: #f8f5ee; }
+.note-card { background: #fff; border: 2px solid #d9d3c6; border-radius: 18px; padding: 18px; box-shadow: 0 6px 18px rgba(30, 40, 50, .06); }
+.note-card-title { font-size: 14px; font-weight: 800; margin-bottom: 8px; }
+.note-card-title span { color: #1d5bbd; }
+.note-card p { margin: 0 0 10px; font-size: 13.5px; line-height: 1.75; color: #4a5567; }
+.note-card ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 7px; }
+.note-card li { font-size: 13px; line-height: 1.7; color: #4a5567; }
+.note-foot { margin-top: 16px; font-size: 12.5px; line-height: 1.75; color: #5a6576; }
+.note-foot p { margin: 0 0 8px; }
+
+.phone { position: relative; width: 392px; height: min(852px, calc(100vh - 40px)); height: min(852px, calc(100dvh - 40px)); padding: 10px; border-radius: 52px; background: linear-gradient(145deg, #3a3f46, #11141a 55%, #262b33); box-shadow: 0 40px 80px rgba(30, 35, 45, .35), inset 0 0 0 1px rgba(255, 255, 255, .1); flex-shrink: 0; }
+.screen {
+  --fs: 0.9;
+  --bg: #f7f4ec;
+  --surface: #ffffff;
+  --surface-2: #efebe0;
+  --text: #151a21;
+  --text-2: #39424f;
+  --muted: #5c6675;
+  --border: #d8d2c5;
+  --border-strong: #b9b2a3;
+  --accent: #1d5bbd;
+  --accent-strong: #164795;
+  --accent-soft: #e2edfc;
+  --on-accent: #ffffff;
+  --button-bg: #1d5bbd;
+  --button-text: #ffffff;
+  --danger: #b42318;
+  --good: #16794b;
+  --shadow: 0 6px 18px rgba(27, 36, 48, .1);
+  --tab-text: #45505f;
+  --home: rgba(15, 23, 42, .25);
+  position: relative; width: 100%; height: 100%; border-radius: 43px; overflow: hidden; display: flex; flex-direction: column;
+  background: var(--bg); color: var(--text); font-size: 20px; line-height: 1.45; user-select: none; -webkit-user-select: none; isolation: isolate;
+}
+.screen[data-theme='dark'] {
+  --bg: #0f1319; --surface: #181e27; --surface-2: #232b37; --text: #f4f7fb; --text-2: #d2dae5; --muted: #a8b2c1;
+  --border: #394453; --border-strong: #586577; --accent: #86b4ff; --accent-strong: #a9c9ff; --accent-soft: rgba(134, 180, 255, .15);
+  --on-accent: #08111f; --button-bg: #6aa5ff; --button-text: #07101d; --danger: #ff8f80; --good: #68e0a3;
+  --shadow: 0 8px 24px rgba(0, 0, 0, .35); --tab-text: #c4cedb; --home: rgba(255, 255, 255, .35);
+}
+
+.statusbar { flex: 0 0 auto; height: 38px; padding: 10px 22px 0; display: flex; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 700; color: var(--text); position: relative; z-index: 2; }
+.status-icons { display: flex; align-items: center; gap: 6px; }
+.status-icons svg { width: 18px; height: 13px; fill: currentColor; display: block; }
+.home-indicator { position: absolute; bottom: 7px; left: 50%; transform: translateX(-50%); width: 120px; height: 4px; border-radius: 999px; background: var(--home); z-index: 95; pointer-events: none; }
+.app { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; z-index: 1; }
+
+.pages { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.page { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; opacity: 0; pointer-events: none; transition: opacity .2s ease; z-index: 1; }
+.page.active { opacity: 1; pointer-events: auto; z-index: 2; }
+.page-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 14px 16px 28px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.page-scroll::-webkit-scrollbar { display: none; }
+.page-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0 16px; }
+.page-title { margin: 0; font-size: calc(34px * var(--fs)); line-height: 1.2; font-weight: 800; letter-spacing: .5px; }
+.page-sub { margin: 8px 0 0; font-size: calc(17px * var(--fs)); line-height: 1.5; color: var(--muted); }
+.settings-btn { display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: var(--surface); border: 2px solid var(--border); color: var(--text-2); flex-shrink: 0; }
+.settings-btn .icon { width: 25px; height: 25px; }
+.settings-btn:active { background: var(--surface-2); }
+
+.group { margin-bottom: 10px; }
+.group-title { display: flex; align-items: baseline; gap: 10px; margin: 22px 4px 10px; font-size: calc(21px * var(--fs)); font-weight: 800; }
+.group-title span { font-size: calc(15px * var(--fs)); font-weight: 600; color: var(--muted); }
+.group:first-of-type .group-title { margin-top: 6px; }
+.song-list { display: flex; flex-direction: column; gap: 12px; }
+.song-card { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 96px; padding: 14px; border-radius: 22px; background: var(--surface); border: 2px solid var(--border); text-align: left; transition: background .15s, border-color .15s, transform .1s; }
+.song-card:active { transform: scale(.985); }
+.song-card.current { background: var(--accent-soft); border-color: var(--accent); }
+.cover { display: grid; place-items: center; flex-shrink: 0; color: #fff; font-weight: 800; text-shadow: 0 2px 8px rgba(0, 0, 0, .25); }
+.cover.song-cover { width: 66px; height: 66px; border-radius: 16px; font-size: 32px; }
+.cover.fp-cover { width: min(68%, 236px); max-width: 236px; aspect-ratio: 1 / 1; border-radius: 30px; font-size: calc(94px * var(--fs)); box-shadow: 0 18px 44px rgba(20, 30, 45, .25); }
+.c0 { background: #b45309; } .c1 { background: #1d4ed8; } .c2 { background: #b91c1c; } .c3 { background: #0f766e; } .c4 { background: #7e22ce; }
+.c5 { background: #be185d; } .c6 { background: #4d7c0f; } .c7 { background: #0e7490; } .c8 { background: #6d28d9; } .c9 { background: #9f1239; }
+.song-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.song-title { font-size: calc(22px * var(--fs)); font-weight: 700; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.song-card.current .song-title { color: var(--accent); }
+.song-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.song-artist { font-size: calc(17px * var(--fs)); color: var(--muted); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.now-tag { display: inline-flex; align-items: center; height: 26px; padding: 0 8px; border-radius: 8px; background: var(--accent); color: var(--on-accent); font-size: calc(14px * var(--fs)); font-weight: 700; white-space: nowrap; }
+.play-badge { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; background: var(--accent-soft); color: var(--accent); }
+.play-badge .icon { width: 28px; height: 28px; stroke-width: 2.2; }
+.song-card.current .play-badge { background: var(--accent); color: var(--on-accent); }
+
+.search-box { display: flex; align-items: center; gap: 8px; height: 68px; padding: 0 8px 0 16px; border-radius: 20px; background: var(--surface); border: 2px solid var(--border); box-shadow: var(--shadow); }
+.search-box:focus-within { border-color: var(--accent); }
+.search-box input { flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; color: var(--text); font-size: calc(22px * var(--fs)); outline: none; user-select: text; -webkit-user-select: text; }
+.search-box input::placeholder { color: var(--muted); font-size: calc(19px * var(--fs)); }
+.search-box input::-webkit-search-cancel-button { display: none; }
+.clear-btn { width: 50px; height: 50px; border-radius: 50%; display: none; place-items: center; color: var(--muted); flex-shrink: 0; }
+.clear-btn.show { display: grid; }
+.clear-btn .icon { width: 24px; height: 24px; }
+.search-btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 64px; margin-top: 12px; border-radius: 20px; background: var(--button-bg); color: var(--button-text); font-size: calc(23px * var(--fs)); font-weight: 800; box-shadow: var(--shadow); }
+.search-btn .icon { width: 28px; height: 28px; }
+.search-btn:active { transform: scale(.99); }
+.section-title { margin: 24px 4px 12px; font-size: calc(19px * var(--fs)); font-weight: 800; color: var(--text-2); }
+.suggest-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.suggest-btn { min-height: 62px; padding: 8px 12px; border-radius: 18px; background: var(--surface); border: 2px solid var(--border); font-size: calc(20px * var(--fs)); font-weight: 700; color: var(--text); line-height: 1.3; }
+.suggest-btn:active { background: var(--surface-2); }
+.search-hint { margin: 16px 4px 0; font-size: calc(16px * var(--fs)); line-height: 1.6; color: var(--muted); }
+.result-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 22px 4px 12px; font-size: calc(19px * var(--fs)); font-weight: 800; }
+.result-head span { font-size: calc(16px * var(--fs)); font-weight: 600; color: var(--muted); }
+.empty-note { margin: 18px 4px; padding: 20px; border-radius: 20px; background: var(--surface); border: 2px dashed var(--border-strong); font-size: calc(19px * var(--fs)); line-height: 1.7; color: var(--text-2); }
+
+.dock { flex: 0 0 auto; position: relative; z-index: 20; padding: 6px 12px 0; background: var(--bg); }
+.tabbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; justify-items: center; height: 124px; padding: 6px 10px 20px; position: relative; }
+.tab-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 100%; max-width: 120px; padding: 11px 6px 8px; border-radius: 20px; color: var(--tab-text); font-size: calc(19px * var(--fs)); font-weight: 700; }
+.tab-item .icon { width: 31px; height: 31px; }
+.tab-item.active { color: var(--accent); background: var(--accent-soft); }
+.tab-center { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; padding-top: 0; }
+.center-btn { width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; background: var(--button-bg); color: var(--button-text); box-shadow: 0 10px 22px rgba(29, 91, 189, .3); transition: transform .12s; }
+.center-btn:active { transform: scale(.94); }
+.center-btn .icon { width: 36px; height: 36px; }
+.center-label { font-size: calc(16px * var(--fs)); font-weight: 700; color: var(--text-2); line-height: 1.15; }
+.tabbar.player-mode .center-label { color: var(--accent); font-weight: 800; }
+.tabbar.player-mode .center-btn { box-shadow: 0 0 0 4px var(--accent-soft), 0 10px 22px rgba(29, 91, 189, .3); }
+
+.player-page { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 10px 22px 18px; overflow-y: auto; scrollbar-width: none; }
+.player-page::-webkit-scrollbar { display: none; }
+.player-main { flex: 1; min-height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 6px 0; }
+.cover.player-cover { width: min(60%, 224px); max-width: 224px; aspect-ratio: 1 / 1; border-radius: 30px; font-size: calc(90px * var(--fs)); box-shadow: 0 18px 44px rgba(20, 30, 45, .25); }
+.player-title { font-size: calc(32px * var(--fs)); font-weight: 800; line-height: 1.25; text-align: center; max-width: 100%; word-break: break-word; }
+.player-artist { font-size: calc(22px * var(--fs)); color: var(--muted); text-align: center; line-height: 1.4; }
+.player-progress { flex-shrink: 0; padding-top: 6px; }
+.player-controls { display: flex; align-items: flex-start; justify-content: center; gap: 24px; padding-top: 14px; flex-shrink: 0; }
+.ctl.mode { width: 78px; height: 78px; background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.ctl.mode .icon { width: 36px; height: 36px; }
+
+.fullplayer { position: absolute; inset: 0; z-index: 55; display: flex; flex-direction: column; background: var(--bg); visibility: hidden; opacity: 0; transform: translateY(100%); transition: transform .38s cubic-bezier(.22, .85, .25, 1), opacity .28s ease, visibility 0s linear .38s; overflow: hidden; }
+.fullplayer.open { visibility: visible; opacity: 1; transform: none; transition: transform .38s cubic-bezier(.22, .85, .25, 1), opacity .28s ease, visibility 0s; }
+.fp-content { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 4px 22px 18px; overflow-y: auto; scrollbar-width: none; }
+.fp-content::-webkit-scrollbar { display: none; }
+.fp-top { display: flex; align-items: center; justify-content: space-between; min-height: 62px; flex-shrink: 0; gap: 10px; }
+.back-btn { display: inline-flex; align-items: center; gap: 4px; height: 54px; padding: 0 18px 0 12px; border-radius: 16px; background: var(--surface); border: 2px solid var(--border); font-size: calc(20px * var(--fs)); font-weight: 700; color: var(--text); flex-shrink: 0; }
+.back-btn .icon { width: 26px; height: 26px; }
+.back-btn:active { background: var(--surface-2); }
+.fp-top-title { flex: 1; text-align: center; font-size: calc(19px * var(--fs)); font-weight: 700; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fp-top-spacer { width: 96px; flex-shrink: 0; }
+.fp-main { flex: 1; min-height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 10px 0 6px; }
+.fp-cover { margin-bottom: 6px; }
+.fp-title { font-size: calc(32px * var(--fs)); font-weight: 800; line-height: 1.25; text-align: center; max-width: 100%; word-break: break-word; }
+.fp-artist { font-size: calc(22px * var(--fs)); color: var(--muted); text-align: center; line-height: 1.4; }
+.fp-progress { flex-shrink: 0; padding-top: 6px; }
+.fp-times { display: flex; justify-content: space-between; margin-top: -2px; font-size: calc(18px * var(--fs)); font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.seek { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 30px; margin: 0; background: transparent; cursor: pointer; }
+.seek::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(to right, var(--accent) 0, var(--accent) var(--p, 0%), var(--surface-2) var(--p, 0%), var(--surface-2) 100%); }
+.seek::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -9px; border-radius: 50%; background: var(--accent); border: 4px solid var(--surface); box-shadow: 0 2px 8px rgba(0, 0, 0, .25); }
+.seek::-moz-range-track { height: 8px; border-radius: 4px; background: var(--surface-2); }
+.seek::-moz-range-progress { height: 8px; border-radius: 4px; background: var(--accent); }
+.seek::-moz-range-thumb { width: 22px; height: 22px; border: 4px solid var(--surface); border-radius: 50%; background: var(--accent); }
+.fp-controls { display: flex; align-items: flex-start; justify-content: center; gap: 24px; padding-top: 14px; flex-shrink: 0; }
+.ctl-group { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 84px; }
+.ctl-label { font-size: calc(17px * var(--fs)); font-weight: 700; color: var(--text-2); white-space: nowrap; }
+.ctl { display: grid; place-items: center; border-radius: 50%; background: var(--surface); border: 2px solid var(--border); color: var(--text); }
+.ctl.small { width: 68px; height: 68px; }
+.ctl.small .icon { width: 34px; height: 34px; }
+.ctl.big { width: 104px; height: 104px; background: var(--button-bg); color: var(--button-text); border-color: transparent; box-shadow: 0 12px 28px rgba(29, 91, 189, .28); }
+.ctl.big .icon { width: 50px; height: 50px; }
+.ctl:active { transform: scale(.96); }
+
+.settings-layer { position: absolute; inset: 0; z-index: 60; display: none; flex-direction: column; background: var(--bg); overflow: hidden; }
+.settings-layer.open { display: flex; animation: slideIn .25s cubic-bezier(.22, .8, .24, 1); }
+@keyframes slideIn { from { transform: translateX(22px); opacity: .4; } to { transform: none; opacity: 1; } }
+.settings-page { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.settings-head { display: flex; align-items: center; gap: 12px; padding: 8px 16px 6px; flex-shrink: 0; }
+.settings-title { font-size: calc(30px * var(--fs)); font-weight: 800; line-height: 1.2; }
+.settings-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 16px 30px; scrollbar-width: none; }
+.settings-scroll::-webkit-scrollbar { display: none; }
+.set-card { padding: 18px; border-radius: 24px; background: var(--surface); border: 2px solid var(--border); box-shadow: var(--shadow); margin-bottom: 16px; }
+.set-label { font-size: calc(23px * var(--fs)); font-weight: 800; line-height: 1.35; }
+.set-sub { margin-top: 4px; font-size: calc(17px * var(--fs)); line-height: 1.55; color: var(--muted); }
+.choice-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 14px; }
+.choice-btn { flex: 0 0 calc(50% - 6px); min-height: 60px; padding: 6px 8px; border-radius: 18px; background: var(--surface-2); border: 2px solid var(--border); font-size: calc(21px * var(--fs)); font-weight: 800; color: var(--text); }
+.choice-btn.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.switch-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.switch { position: relative; width: 68px; height: 40px; border-radius: 999px; background: var(--surface-2); border: 2px solid var(--border); flex-shrink: 0; transition: background .15s, border-color .15s; }
+.switch::after { content: ''; position: absolute; top: 3px; left: 4px; width: 30px; height: 30px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .2); border: 1px solid #d0d0d0; transition: transform .18s; }
+.switch.on { background: var(--accent); border-color: var(--accent); }
+.switch.on::after { transform: translateX(26px); }
+.info-card { padding: 20px; border-radius: 24px; background: var(--surface); border: 2px solid var(--border); }
+.info-title { display: flex; align-items: center; gap: 10px; font-size: calc(23px * var(--fs)); font-weight: 800; }
+.info-dot { width: 42px; height: 42px; border-radius: 13px; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font-size: 24px; font-weight: 800; flex-shrink: 0; }
+.info-ver { margin-top: 6px; font-size: calc(17px * var(--fs)); color: var(--muted); }
+.info-text { margin: 12px 0 0; font-size: calc(18px * var(--fs)); line-height: 1.75; color: var(--text-2); }
+.set-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 76px; padding: 14px 18px; margin-bottom: 16px; border-radius: 24px; background: var(--surface); border: 2px solid var(--border); box-shadow: var(--shadow); text-align: left; }
+.set-link:active { background: var(--surface-2); }
+.set-link .icon { width: 26px; height: 26px; color: var(--muted); flex-shrink: 0; }
+.set-link-title { display: block; font-size: calc(22px * var(--fs)); font-weight: 800; line-height: 1.35; }
+.set-link-sub { display: block; margin-top: 2px; font-size: calc(16px * var(--fs)); line-height: 1.5; color: var(--muted); }
+.detail-group { margin-bottom: 16px; }
+.detail-group-title { margin: 4px 4px 10px; font-size: calc(19px * var(--fs)); font-weight: 800; color: var(--text-2); }
+.detail-card { border-radius: 24px; background: var(--surface); border: 2px solid var(--border); overflow: hidden; }
+.detail-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 16px 18px; }
+.detail-row + .detail-row { border-top: 1px solid var(--border); }
+.detail-label { font-size: calc(20px * var(--fs)); font-weight: 700; line-height: 1.35; }
+.detail-sub { margin-top: 2px; font-size: calc(15px * var(--fs)); line-height: 1.5; color: var(--muted); }
+.detail-cycle { display: inline-flex; align-items: center; gap: 2px; height: 46px; padding: 0 8px 0 12px; border-radius: 12px; background: var(--surface-2); border: 2px solid var(--border); font-size: calc(17px * var(--fs)); font-weight: 700; color: var(--text); white-space: nowrap; flex-shrink: 0; }
+.detail-cycle .icon { width: 18px; height: 18px; }
+
+.toast { position: absolute; left: 50%; bottom: 148px; z-index: 96; max-width: 82%; padding: 12px 20px; border-radius: 18px; background: #1f2937; color: #fff; font-size: calc(19px * var(--fs)); font-weight: 700; line-height: 1.45; text-align: center; opacity: 0; pointer-events: none; transform: translate(-50%, 8px); transition: opacity .2s, transform .2s; box-shadow: 0 8px 22px rgba(0, 0, 0, .25); }
+.screen[data-theme='dark'] .toast { background: #f4f7fb; color: #101827; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 1040px) {
+  .notes { display: none; }
+  .stage { gap: 0; padding: 16px; }
+}
+@media (max-width: 560px) {
+  .stage { padding: 0; min-height: 100vh; min-height: 100dvh; }
+  .phone { width: 100vw; height: 100vh; height: 100dvh; padding: 0; border-radius: 0; box-shadow: none; }
+  .screen { border-radius: 0; }
+  .home-indicator { display: none; }
+  .statusbar { height: calc(32px + env(safe-area-inset-top, 0px)); padding: calc(6px + env(safe-area-inset-top, 0px)) 22px 0; }
+  .dock { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .fp-content { padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
+  .settings-scroll { padding-bottom: calc(30px + env(safe-area-inset-bottom, 0px)); }
+  .toast { bottom: calc(148px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-height: 640px) and (min-width: 561px) {
+  .phone { height: calc(100dvh - 24px); }
+  .stage { padding: 12px; }
+}
+</style>
+</head>
+<body>
+
+<svg class='sprite' xmlns='http://www.w3.org/2000/svg' aria-hidden='true'>
+  <symbol id='i-play' viewBox='0 0 24 24'><path d='M8 5.2v13.6L19 12z' fill='currentColor' stroke='none'/></symbol>
+  <symbol id='i-pause' viewBox='0 0 24 24'><rect x='7' y='5' width='3.6' height='14' rx='1.2' fill='currentColor' stroke='none'/><rect x='13.4' y='5' width='3.6' height='14' rx='1.2' fill='currentColor' stroke='none'/></symbol>
+  <symbol id='i-prev' viewBox='0 0 24 24'><path d='M19 5.5v13L9 12z' fill='currentColor' stroke='none'/><rect x='5.5' y='5' width='2.4' height='14' rx='1' fill='currentColor' stroke='none'/></symbol>
+  <symbol id='i-next' viewBox='0 0 24 24'><path d='M5 5.5v13L15 12z' fill='currentColor' stroke='none'/><rect x='16.1' y='5' width='2.4' height='14' rx='1' fill='currentColor' stroke='none'/></symbol>
+  <symbol id='i-search' viewBox='0 0 24 24'><circle cx='11' cy='11' r='6.5'/><path d='M16 16l4.5 4.5'/></symbol>
+  <symbol id='i-list' viewBox='0 0 24 24'><path d='M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01'/></symbol>
+  <symbol id='i-settings' viewBox='0 0 24 24'><path d='M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4'/></symbol>
+  <symbol id='i-back' viewBox='0 0 24 24'><path d='M15 5l-7 7 7 7'/></symbol>
+  <symbol id='i-right' viewBox='0 0 24 24'><path d='M9 5l7 7-7 7'/></symbol>
+  <symbol id='i-close' viewBox='0 0 24 24'><path d='M6 6l12 12M18 6L6 18'/></symbol>
+  <symbol id='i-check' viewBox='0 0 24 24'><path d='M5 12.5l4.5 4.5L19 7'/></symbol>
+  <symbol id='i-repeat-one' viewBox='0 0 24 24'><path d='M17 2l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3'/><path d='M11 10.5h1.5V14'/></symbol>
+  <symbol id='i-order' viewBox='0 0 24 24'><path d='M4 6h16M4 12h16M4 18h10'/><path d='M18 16l3 2.5-3 2.5'/></symbol>
+</svg>
+
+<div class='stage'>
+  <aside class='notes'>
+    <div class='notes-kicker'>M MUSIC · SENIOR EDITION DEMO</div>
+    <h1>极简老人版<br>交互预览</h1>
+    <p class='lead'>只保留「歌单（听过的歌）」和「搜索」两个页面，中间是播放按钮；设置入口在搜索页右上角的小图标里。</p>
+    <div class='notes-actions'>
+      <button type='button' data-demo='open-player'>打开播放页</button>
+      <button type='button' data-demo='open-settings'>打开设置</button>
+      <button type='button' data-demo='toggle-theme'>明暗切换</button>
+    </div>
+    <div class='note-card'>
+      <div class='note-card-title'>当前页面 · <span id='noteTitle'>歌单</span></div>
+      <p id='noteDesc'></p>
+      <ul id='noteList'></ul>
+    </div>
+    <div class='note-foot'>
+      <p>设计原则：字大、按钮大、层级少、没有隐藏手势；去掉排行榜、歌单管理、歌词、评论、队列、音源管理等复杂入口。</p>
+      <p>底部中间按钮：点击切换播放/暂停，并把内容区切换到播放进度页；底部的「歌单」「搜索」和播放按钮会一直保留。</p>
+    </div>
+  </aside>
+
+  <div class='phone'>
+    <div class='screen' id='screen' data-theme='light'>
+      <div class='statusbar'>
+        <span id='clock'>9:41</span>
+        <div class='status-icons' aria-hidden='true'>
+          <svg viewBox='0 0 16 12'><rect x='0' y='8' width='2.5' height='4' rx='.8'/><rect x='4' y='5.5' width='2.5' height='6.5' rx='.8'/><rect x='8' y='3' width='2.5' height='9' rx='.8'/><rect x='12' y='.5' width='2.5' height='11.5' rx='.8'/></svg>
+          <svg viewBox='0 0 18 13' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round'><path d='M1.5 4.6a11 11 0 0 1 15 0'/><path d='M4.2 7.4a7 7 0 0 1 9.6 0'/><path d='M7 10a3 3 0 0 1 4 0'/><circle cx='9' cy='11.6' r='1' fill='currentColor' stroke='none'/></svg>
+          <svg viewBox='0 0 24 12'><rect x='1' y='1' width='19' height='10' rx='3' fill='none' stroke='currentColor' stroke-width='1.3'/><rect x='3' y='3' width='14.5' height='6' rx='1.4'/><rect x='21' y='4' width='2' height='4' rx='.9' fill='none' stroke='currentColor' stroke-width='1.1'/></svg>
+        </div>
+      </div>
+      <div class='app' id='app'>
+        <main class='pages' id='pages'>
+          <section class='page active' id='page-history' data-page='history'></section>
+          <section class='page' id='page-search' data-page='search'></section>
+          <section class='page' id='page-player' data-page='player'></section>
+        </main>
+        <div class='dock' id='dock'>
+          <nav class='tabbar' id='tabbar' aria-label='主导航'></nav>
+        </div>
+        <div class='settings-layer' id='settingsLayer' aria-hidden='true'></div>
+        <div class='toast' id='toast' role='status' aria-live='polite'></div>
+      </div>
+      <div class='home-indicator' aria-hidden='true'></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const first = (s) => Array.from(String(s || '?'))[0] || '?';
+  const icon = (name, cls = '') => `<svg class='icon ${cls}' aria-hidden='true'><use href='#i-${name}'></use></svg>`;
+
+  function toSec(str) {
+    const p = String(str).split(':');
+    return Number(p[0]) * 60 + Number(p[1]);
+  }
+  function fmtTime(sec) {
+    sec = Math.max(0, Math.floor(sec || 0));
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  const ALL_SONGS = [];
+  let seq = 0;
+  function S(title, artist, dur, color) {
+    seq++;
+    const song = { id: 's' + seq, title, artist, dur: toSec(dur), c: color % 10 };
+    ALL_SONGS.push(song);
+    return song;
+  }
+
+  const sweet = S('甜蜜蜜', '邓丽君', '03:29', 0);
+  const moon = S('月亮代表我的心', '邓丽君', '03:33', 1);
+  const tonight = S('难忘今宵', '李谷一', '03:24', 2);
+  const motherland = S('我的祖国', '郭兰英', '04:10', 3);
+  const singing = S('歌唱祖国', '合唱', '03:10', 4);
+  const chinaHeart = S('我的中国心', '张明敏', '03:13', 5);
+  const plum = S('一剪梅', '费玉清', '03:46', 6);
+  const cloud = S('故乡的云', '费翔', '04:32', 7);
+  const bund = S('上海滩', '叶丽仪', '03:14', 8);
+  const road = S('敢问路在何方', '蒋大为', '03:06', 9);
+  const plateau = S('青藏高原', '李娜', '04:27', 0);
+  const friends = S('朋友', '谭咏麟', '04:47', 1);
+  const love = S('万水千山总是情', '汪明荃', '03:05', 2);
+  const home = S('常回家看看', '陈红', '04:43', 3);
+  const same = S('同一首歌', '毛阿敏', '04:20', 4);
+  const field = S('在希望的田野上', '彭丽媛', '03:50', 5);
+  const harbor = S('军港之夜', '苏小明', '03:43', 6);
+  const fire = S('冬天里的一把火', '费翔', '03:47', 7);
+  const walk = S('漫步人生路', '邓丽君', '03:41', 8);
+
+  const longLife = S('但愿人长久', '邓丽君', '04:06', 9);
+  const town = S('小城故事', '邓丽君', '03:35', 0);
+  const kangding = S('康定情歌', '降央卓玛', '03:44', 1);
+  const lake = S('洪湖水浪打浪', '王玉珍', '03:36', 2);
+  const redArmy = S('十送红军', '宋祖英', '04:18', 3);
+  const azalea = S('映山红', '邓玉华', '03:50', 4);
+  const nanniwan = S('南泥湾', '郭兰英', '03:02', 5);
+  const golden = S('北京的金山上', '才旦卓玛', '03:18', 6);
+  const liuyang = S('浏阳河', '李谷一', '03:40', 7);
+  const prairie = S('草原之夜', '蒋大为', '04:10', 8);
+  const aobao = S('敖包相会', '蒋大为 / 张也', '03:36', 9);
+  const dabancheng = S('达坂城的姑娘', '克里木', '03:26', 0);
+
+  const historySeed = [
+    [sweet, '今天'], [moon, '今天'], [tonight, '今天'], [motherland, '今天'],
+    [singing, '昨天'], [chinaHeart, '昨天'], [plum, '昨天'], [cloud, '昨天'], [bund, '昨天'],
+    [road, '更早'], [plateau, '更早'], [friends, '更早'], [love, '更早'], [home, '更早'],
+    [same, '更早'], [field, '更早'], [harbor, '更早'], [fire, '更早'], [walk, '更早'],
+  ];
+
+  const NOTES = {
+    history: { title: '歌单', desc: '歌单页没有标题和顶部设置，进来就是听过的歌。', points: ['按今天 / 昨天 / 更早分组', '每首歌右侧有醒目的播放 / 暂停按钮', '页面顶部不放大标题和设置按钮'] },
+    search: { title: '搜索', desc: '只保留搜索框、大按钮和结果；右上角一个小齿轮进设置。', points: ['搜索歌名或歌手', '提供 4 个「大家常搜」大按钮，不用打字', '播放过的歌会自动加入「听过的歌」'] },
+    player: { title: '播放页', desc: '播放时底部「歌单」「搜索」和中间播放按钮一直保留，只有上面的内容变成播放进度页。', points: ['上一首和下一首之间是单曲循环 / 顺序播放切换按钮', '播放 / 暂停由底部中间的大按钮控制', '设置入口在搜索页右上角'] },
+    settings: { title: '设置', desc: '设置入口是搜索页右上角的小齿轮图标。', points: ['字体大小：5 档可选（小 / 中等偏小 / 中等 / 中等偏大 / 大）', '深色模式：开 / 关', '「其他设置」进入现有的详细设置页面'] },
+  };
+
+  const state = {
+    view: 'history',
+    theme: 'light',
+    fontMode: 'md',
+    mode: 'order',
+    history: historySeed.map(([song, group]) => ({ song, group })),
+    current: sweet,
+    playing: false,
+    progress: 72,
+    duration: sweet.dur,
+    context: null,
+    queueIndex: 0,
+    search: { query: '', ran: false, results: [] },
+    settingsOpen: false,
+    settingsPage: 'main',
+    detail: {
+      rememberTab: true,
+      autoPlay: false,
+      quality: '128k',
+      audioFocus: true,
+      autoHideBar: true,
+      showBackBtn: false,
+      showExitBtn: true,
+      showHotSearch: true,
+      showHistorySearch: true,
+      showAlbumName: false,
+      clickDirectPlay: false,
+      addTop: true,
+    },
+  };
+  const MODE_INFO = {
+    order: { label: '顺序播放', icon: 'order' },
+    single: { label: '单曲循环', icon: 'repeat-one' },
+  };
+  const FONT_INFO = {
+    xs: { label: '小', scale: 0.72 },
+    sm: { label: '中等偏小', scale: 0.8 },
+    md: { label: '中等', scale: 0.9 },
+    lg: { label: '中等偏大', scale: 1.0 },
+    xl: { label: '大', scale: 1.12 },
+  };
+  const QUALITIES = ['128k', '320k', 'flac'];
+  state.context = { songs: state.history.map(h => h.song) };
+  state.queueIndex = 0;
+
+  function updateNote(key) {
+    const info = NOTES[key] || NOTES.history;
+    const titleEl = $('#noteTitle');
+    if (!titleEl) return;
+    titleEl.textContent = info.title;
+    $('#noteDesc').textContent = info.desc;
+    $('#noteList').innerHTML = info.points.map(p => `<li>${esc(p)}</li>`).join('');
+  }
+
+  let toastTimer = null;
+  function toast(msg) {
+    const el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.classList.remove('show'); toastTimer = null; }, 1800);
+  }
+
+  function songCard(song, source) {
+    const isCur = !!(state.current && state.current.id === song.id);
+    return `<button type='button' class='song-card${isCur ? ' current' : ''}' data-action='play-song' data-source='${source}' data-song='${song.id}' aria-label='${esc(song.title)} ${esc(song.artist)}'>
+      <span class='cover song-cover c${song.c}'>${esc(first(song.title))}</span>
+      <span class='song-text'>
+        <span class='song-title'>${esc(song.title)}</span>
+        <span class='song-meta'><span class='song-artist'>${esc(song.artist)}</span>${isCur ? `<span class='now-tag'>${state.playing ? '正在播放' : '已暂停'}</span>` : ''}</span>
+      </span>
+      <span class='play-badge' aria-hidden='true'>${icon(isCur && state.playing ? 'pause' : 'play')}</span>
+    </button>`;
+  }
+
+  function renderHistoryPage() {
+    const groups = ['今天', '昨天', '更早'];
+    let html = '';
+    for (const g of groups) {
+      const items = state.history.filter(h => h.group === g);
+      if (!items.length) continue;
+      html += `<section class='group'>
+        <h2 class='group-title'>${g}<span>${items.length} 首</span></h2>
+        <div class='song-list'>${items.map(h => songCard(h.song, 'history')).join('')}</div>
+      </section>`;
+    }
+    $('#page-history').innerHTML = `<div class='page-scroll' id='historyScroll'>
+      ${html || `<div class='empty-note'>还没有听过的歌，去搜索一首吧。</div>`}
+    </div>`;
+  }
+
+  function syncSearchClear() {
+    const btn = $('#searchClear');
+    if (btn) btn.classList.toggle('show', !!state.search.query);
+  }
+
+  function renderSearchPage() {
+    $('#page-search').innerHTML = `<div class='page-scroll' id='searchScroll'>
+      <header class='page-head'>
+        <h1 class='page-title'>搜索</h1>
+        <button type='button' class='settings-btn' data-action='open-settings' aria-label='设置'>${icon('settings')}</button>
+      </header>
+      <div class='search-box'>
+        <input id='searchInput' type='search' placeholder='输入歌名或歌手' autocomplete='off' enterkeyhint='search' aria-label='搜索歌名或歌手'>
+        <button type='button' class='clear-btn' id='searchClear' data-action='clear-search' aria-label='清空搜索'>${icon('close')}</button>
+      </div>
+      <button type='button' class='search-btn' data-action='do-search'>${icon('search')}搜索</button>
+      <div id='searchBody'></div>
+    </div>`;
+    const input = $('#searchInput');
+    input.value = state.search.query;
+    syncSearchClear();
+    renderSearchBody();
+  }
+
+  function renderSearchBody() {
+    const body = $('#searchBody');
+    if (!body) return;
+    const q = (state.search.query || '').trim();
+    if (!q || !state.search.ran) {
+      const words = ['甜蜜蜜', '邓丽君', '难忘今宵', '歌唱祖国'];
+      body.innerHTML = `<div class='section-title'>大家常搜</div>
+        <div class='suggest-grid'>${words.map(w => `<button type='button' class='suggest-btn' data-action='suggest' data-word='${w}'>${w}</button>`).join('')}</div>
+        <p class='search-hint'>不会打字？直接点上面的词也可以。</p>`;
+      return;
+    }
+    const results = state.search.results;
+    if (!results.length) {
+      body.innerHTML = `<div class='empty-note'>没有找到「${esc(q)}」相关的歌。<br>可以换成歌名，或者试试输入歌手名字。</div>`;
+      return;
+    }
+    body.innerHTML = `<div class='result-head'>和「${esc(q)}」有关的歌<span>找到 ${results.length} 首</span></div>
+      <div class='song-list'>${results.map(song => songCard(song, 'search')).join('')}</div>`;
+  }
+
+  function runSearch(word) {
+    const q = String(word == null ? (state.search.query || '') : word).trim();
+    if (!q) {
+      toast('请先输入歌名或歌手');
+      const inp = $('#searchInput');
+      if (inp) inp.focus();
+      return;
+    }
+    state.search.query = q;
+    state.search.ran = true;
+    const lower = q.toLowerCase();
+    state.search.results = ALL_SONGS.filter(s => (s.title + ' ' + s.artist).toLowerCase().includes(lower));
+    const inp = $('#searchInput');
+    if (inp) inp.value = q;
+    syncSearchClear();
+    renderSearchBody();
+    const sc = $('#searchScroll');
+    if (sc) sc.scrollTop = 0;
+  }
+
+  function updateTabbar() {
+    const label = state.playing ? '暂停' : '播放';
+    const inPlayer = state.view === 'player';
+    const bar = $('#tabbar');
+    bar.classList.toggle('player-mode', inPlayer);
+    bar.innerHTML = `
+      <button type='button' class='tab-item ${state.view === 'history' ? 'active' : ''}' data-action='tab' data-tab='history'>${icon('list')}<span>歌单</span></button>
+      <div class='tab-center'>
+        <button type='button' class='center-btn' data-action='center-play' aria-label='${inPlayer ? label : label + '并进入播放页'}'>${icon(state.playing ? 'pause' : 'play')}</button>
+        <span class='center-label'>${label}</span>
+      </div>
+      <button type='button' class='tab-item ${state.view === 'search' ? 'active' : ''}' data-action='tab' data-tab='search'>${icon('search')}<span>搜索</span></button>`;
+  }
+
+  function updateCards() {
+    $$('.song-card').forEach(card => {
+      const isCur = !!(state.current && card.dataset.song === state.current.id);
+      card.classList.toggle('current', isCur);
+      const badge = card.querySelector('.play-badge');
+      if (badge) badge.innerHTML = icon(isCur && state.playing ? 'pause' : 'play');
+      const meta = card.querySelector('.song-meta');
+      if (!meta) return;
+      let tag = meta.querySelector('.now-tag');
+      if (isCur) {
+        if (!tag) {
+          tag = document.createElement('span');
+          tag.className = 'now-tag';
+          meta.appendChild(tag);
+        }
+        tag.textContent = state.playing ? '正在播放' : '已暂停';
+      } else if (tag) tag.remove();
+    });
+  }
+
+  function updateProgressUI() {
+    const dur = state.duration || 0;
+    const ratio = dur ? Math.max(0, Math.min(state.progress / dur, 1)) : 0;
+    const seek = $('#seek');
+    if (seek) {
+      seek.value = String(Math.round(Math.min(state.progress, dur)));
+      seek.style.setProperty('--p', (ratio * 100).toFixed(2) + '%');
+      const cur = $('#fpCur');
+      if (cur) cur.textContent = fmtTime(Math.min(state.progress, dur));
+    }
+  }
+
+  function refreshPlaybackUI() {
+    updateTabbar();
+    updateCards();
+    updateProgressUI();
+    if (state.view === 'player') renderPlayerPage();
+  }
+
+  function refreshNote() {
+    if (state.settingsOpen) updateNote('settings');
+    else if (state.view === 'player') updateNote('player');
+    else updateNote(state.view);
+  }
+
+  function renderPlayerPage() {
+    const el = $('#page-player');
+    const s = state.current;
+    if (!s) {
+      el.innerHTML = `<div class='player-page'>
+        <div class='player-main'><div class='empty-note'>还没有正在播放的歌曲，先回歌单选一首吧。</div></div>
+      </div>`;
+      return;
+    }
+    const ratio = state.duration ? Math.min(state.progress / state.duration, 1) : 0;
+    const mode = MODE_INFO[state.mode];
+    el.innerHTML = `<div class='player-page'>
+      <div class='player-main'>
+        <div class='cover player-cover c${s.c}'>${esc(first(s.title))}</div>
+        <div class='player-title'>${esc(s.title)}</div>
+        <div class='player-artist'>${esc(s.artist)}</div>
+      </div>
+      <div class='player-progress'>
+        <input id='seek' class='seek' type='range' min='0' max='${state.duration}' value='${Math.round(Math.min(state.progress, state.duration))}' step='1' style='--p:${(ratio * 100).toFixed(2)}%' aria-label='播放进度'>
+        <div class='fp-times'><span id='fpCur'>${fmtTime(Math.min(state.progress, state.duration))}</span><span id='fpDur'>${fmtTime(state.duration)}</span></div>
+      </div>
+      <div class='player-controls'>
+        <div class='ctl-group'><button type='button' class='ctl small' data-action='prev' aria-label='上一首'>${icon('prev')}</button><span class='ctl-label'>上一首</span></div>
+        <div class='ctl-group'><button type='button' class='ctl mode' data-action='toggle-mode' aria-label='切换播放模式，当前${mode.label}'>${icon(mode.icon)}</button><span class='ctl-label'>${mode.label}</span></div>
+        <div class='ctl-group'><button type='button' class='ctl small' data-action='next' aria-label='下一首'>${icon('next')}</button><span class='ctl-label'>下一首</span></div>
+      </div>
+    </div>`;
+  }
+
+  function renderSettingsPage() {
+    const fontMode = state.fontMode;
+    const fontBtns = Object.entries(FONT_INFO).map(([key, info]) => `<button type='button' class='choice-btn ${fontMode === key ? 'active' : ''}' data-action='set-font' data-mode='${key}'>${info.label}</button>`).join('');
+    return `<div class='settings-page'>
+      <header class='settings-head'>
+        <button type='button' class='back-btn' data-action='close-settings'>${icon('back')}返回</button>
+        <h1 class='settings-title'>设置</h1>
+      </header>
+      <div class='settings-scroll'>
+        <section class='set-card'>
+          <div class='set-label'>字体大小</div>
+          <div class='set-sub'>选一个看着舒服的大小</div>
+          <div class='choice-row'>${fontBtns}</div>
+        </section>
+        <section class='set-card'>
+          <div class='switch-row'>
+            <div><div class='set-label'>深色模式</div><div class='set-sub'>晚上看屏幕更柔和</div></div>
+            <button type='button' class='switch ${state.theme === 'dark' ? 'on' : ''}' data-action='toggle-theme' role='switch' aria-checked='${state.theme === 'dark' ? 'true' : 'false'}' aria-label='深色模式'></button>
+          </div>
+        </section>
+        <button type='button' class='set-link' data-action='open-detail-settings'>
+          <span><span class='set-link-title'>其他设置</span><span class='set-link-sub'>进入现有的详细设置页面</span></span>
+          ${icon('right')}
+        </button>
+        <section class='info-card'>
+          <div class='info-title'><span class='info-dot'>M</span>M音乐</div>
+          <div class='info-ver'>版本 1.9.5.270101.1</div>
+          <p class='info-text'>这是为长辈简化的界面：只保留听过的歌、搜索和播放。常用设置之外，原有详细设置都收在「其他设置」里。</p>
+        </section>
+      </div>
+    </div>`;
+  }
+
+  function detailSwitchRow(key, label, sub) {
+    const on = !!state.detail[key];
+    return `<div class='detail-row'>
+      <div><div class='detail-label'>${label}</div>${sub ? `<div class='detail-sub'>${sub}</div>` : ''}</div>
+      <button type='button' class='switch ${on ? 'on' : ''}' data-action='toggle-detail' data-key='${key}' data-label='${label}' role='switch' aria-checked='${on}' aria-label='${label}'></button>
+    </div>`;
+  }
+
+  function detailCycleRow(key, label, sub) {
+    const value = state.detail[key];
+    return `<div class='detail-row'>
+      <div><div class='detail-label'>${label}</div>${sub ? `<div class='detail-sub'>${sub}</div>` : ''}</div>
+      <button type='button' class='detail-cycle' data-action='cycle-detail' data-key='${key}' aria-label='${label}，当前${esc(value)}'>${esc(value)}${icon('right')}</button>
+    </div>`;
+  }
+
+  function detailActionRow(label, sub, btnText) {
+    return `<div class='detail-row'>
+      <div><div class='detail-label'>${label}</div>${sub ? `<div class='detail-sub'>${sub}</div>` : ''}</div>
+      <button type='button' class='detail-cycle' data-action='detail-demo' data-label='${label}'>${btnText}</button>
+    </div>`;
+  }
+
+  function renderDetailSettingsPage() {
+    return `<div class='settings-page'>
+      <header class='settings-head'>
+        <button type='button' class='back-btn' data-action='back-settings-main'>${icon('back')}返回</button>
+        <h1 class='settings-title'>其他设置</h1>
+      </header>
+      <div class='settings-scroll'>
+        <div class='detail-group'>
+          <div class='detail-group-title'>外观与导航</div>
+          <div class='detail-card'>${detailSwitchRow('rememberTab', '记住上次停留的页面', '下次打开回到上次的页面')}</div>
+        </div>
+        <div class='detail-group'>
+          <div class='detail-group-title'>播放</div>
+          <div class='detail-card'>
+            ${detailSwitchRow('autoPlay', '启动后自动播放', '打开应用自动继续上次播放')}
+            ${detailCycleRow('quality', '默认音质', '在线歌曲优先请求的音质')}
+            ${detailSwitchRow('audioFocus', '音频焦点', '与其他音频应用分配焦点')}
+          </div>
+        </div>
+        <div class='detail-group'>
+          <div class='detail-group-title'>主页</div>
+          <div class='detail-card'>
+            ${detailSwitchRow('autoHideBar', '自动隐藏播放条', '键盘弹出时隐藏播放条')}
+            ${detailSwitchRow('showBackBtn', '显示返回按钮', '旧抽屉入口，新导航下默认隐藏')}
+            ${detailSwitchRow('showExitBtn', '显示退出按钮', '旧抽屉入口，新导航下默认隐藏')}
+          </div>
+        </div>
+        <div class='detail-group'>
+          <div class='detail-group-title'>搜索与列表</div>
+          <div class='detail-card'>
+            ${detailSwitchRow('showHotSearch', '显示热门搜索', '')}
+            ${detailSwitchRow('showHistorySearch', '显示搜索历史', '')}
+            ${detailSwitchRow('showAlbumName', '显示专辑名', '在歌曲行展示专辑信息')}
+            ${detailSwitchRow('clickDirectPlay', '点击列表歌曲直接播放', '关闭时按单曲加入试听列表播放')}
+            ${detailSwitchRow('addTop', '添加歌曲到列表顶部', '关闭时添加到列表底部')}
+          </div>
+        </div>
+        <div class='detail-group'>
+          <div class='detail-group-title'>其他</div>
+          <div class='detail-card'>
+            ${detailActionRow('清除资源缓存', '清理已缓存的歌曲文件', '清理')}
+            ${detailActionRow('清除元数据缓存', '清理歌曲信息缓存', '清理')}
+            ${detailActionRow('不喜欢列表', '查看和管理不喜欢的歌曲', '查看')}
+            ${detailActionRow('日志', '查看应用运行日志', '查看')}
+          </div>
+        </div>
+        <section class='info-card'>
+          <p class='info-text'>这里是 M音乐现有的详细设置页面（演示）。长辈模式只保留常用选项，其余都在这里调整。</p>
+        </section>
+      </div>
+    </div>`;
+  }
+
+  function renderSettingsLayer() {
+    const layer = $('#settingsLayer');
+    layer.innerHTML = state.settingsPage === 'detail' ? renderDetailSettingsPage() : renderSettingsPage();
+  }
+
+  function openSettings() {
+    state.settingsOpen = true;
+    state.settingsPage = 'main';
+    const layer = $('#settingsLayer');
+    layer.classList.add('open');
+    layer.setAttribute('aria-hidden', 'false');
+    renderSettingsLayer();
+    refreshNote();
+  }
+  function closeSettings() {
+    state.settingsOpen = false;
+    state.settingsPage = 'main';
+    const layer = $('#settingsLayer');
+    layer.classList.remove('open');
+    layer.setAttribute('aria-hidden', 'true');
+    layer.innerHTML = '';
+    if (state.view === 'player') renderPlayerPage();
+    else renderPage(state.view);
+    refreshNote();
+  }
+  function openDetailSettings() {
+    state.settingsPage = 'detail';
+    renderSettingsLayer();
+    const sc = $('#settingsLayer .settings-scroll');
+    if (sc) sc.scrollTop = 0;
+  }
+  function backToSettingsMain() {
+    state.settingsPage = 'main';
+    renderSettingsLayer();
+    const sc = $('#settingsLayer .settings-scroll');
+    if (sc) sc.scrollTop = 0;
+  }
+  function toggleDetail(key, label) {
+    if (!(key in state.detail)) return;
+    state.detail[key] = !state.detail[key];
+    renderSettingsLayer();
+    toast((state.detail[key] ? '已开启：' : '已关闭：') + (label || key));
+  }
+  function cycleQuality() {
+    const idx = QUALITIES.indexOf(state.detail.quality);
+    state.detail.quality = QUALITIES[(idx + 1) % QUALITIES.length];
+    renderSettingsLayer();
+    toast('默认音质：' + state.detail.quality);
+  }
+  function setFontMode(mode) {
+    if (!FONT_INFO[mode]) mode = 'md';
+    state.fontMode = mode;
+    const info = FONT_INFO[mode];
+    $('#screen').style.setProperty('--fs', String(info.scale));
+    if (state.settingsOpen) renderSettingsLayer();
+    toast('字体已调为 ' + info.label);
+  }
+  function toggleTheme() {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    $('#screen').dataset.theme = state.theme;
+    if (state.settingsOpen) renderSettingsLayer();
+  }
+
+  function addToHistory(song) {
+    if (state.history.some(h => h.song.id === song.id)) return false;
+    state.history.unshift({ song, group: '今天' });
+    return true;
+  }
+
+  function playFromSource(source, songId) {
+    const song = ALL_SONGS.find(s => s.id === songId);
+    if (!song) return;
+    if (state.current && state.current.id === song.id) {
+      togglePlay();
+      return;
+    }
+    let songs;
+    let idx;
+    if (source === 'history') {
+      songs = state.history.map(h => h.song);
+      idx = songs.findIndex(s => s.id === song.id);
+    } else {
+      songs = state.search.results.slice();
+      idx = songs.findIndex(s => s.id === song.id);
+      addToHistory(song);
+    }
+    if (idx < 0) {
+      songs = [song];
+      idx = 0;
+    }
+    state.context = { songs };
+    state.queueIndex = idx;
+    state.current = song;
+    state.duration = song.dur;
+    state.progress = 0;
+    state.playing = true;
+    refreshPlaybackUI();
+    toast('正在播放：' + song.title);
+  }
+
+  function togglePlay() {
+    if (!state.current) {
+      if (state.history[0]) playFromSource('history', state.history[0].song.id);
+      return;
+    }
+    state.playing = !state.playing;
+    refreshPlaybackUI();
+  }
+
+  function centerPlay() {
+    if (state.view === 'player') {
+      togglePlay();
+      return;
+    }
+    togglePlay();
+    showView('player');
+  }
+
+  function toggleMode() {
+    state.mode = state.mode === 'single' ? 'order' : 'single';
+    if (state.view === 'player') renderPlayerPage();
+    toast('已切换为：' + MODE_INFO[state.mode].label);
+  }
+
+  function nextTrack(auto = false) {
+    const songs = (state.context && state.context.songs) || [];
+    if (!songs.length) {
+      state.playing = false;
+      refreshPlaybackUI();
+      return;
+    }
+    let next = state.queueIndex + 1;
+    if (next >= songs.length) {
+      if (auto) {
+        state.playing = false;
+        state.progress = state.duration;
+        refreshPlaybackUI();
+        return;
+      }
+      next = 0;
+    }
+    const song = songs[next];
+    const added = addToHistory(song);
+    if (added && state.view === 'history') renderHistoryPage();
+    state.queueIndex = next;
+    state.current = song;
+    state.duration = song.dur;
+    state.progress = 0;
+    state.playing = true;
+    refreshPlaybackUI();
+  }
+
+  function prevTrack() {
+    const songs = (state.context && state.context.songs) || [];
+    if (!songs.length) return;
+    let prev = state.queueIndex - 1;
+    if (prev < 0) prev = songs.length - 1;
+    const song = songs[prev];
+    const added = addToHistory(song);
+    if (added && state.view === 'history') renderHistoryPage();
+    state.queueIndex = prev;
+    state.current = song;
+    state.duration = song.dur;
+    state.progress = 0;
+    state.playing = true;
+    refreshPlaybackUI();
+  }
+
+  function seekTo(value) {
+    state.progress = Math.max(0, Math.min(Number(value) || 0, state.duration || 0));
+    updateProgressUI();
+  }
+
+  function renderPage(tab) {
+    if (tab === 'history') renderHistoryPage();
+    else if (tab === 'search') renderSearchPage();
+  }
+
+  function showView(view) {
+    if (!['history', 'search', 'player'].includes(view)) return;
+    state.view = view;
+    $$('.page').forEach(p => p.classList.toggle('active', p.dataset.page === view));
+    if (view === 'history') renderHistoryPage();
+    else if (view === 'search') renderSearchPage();
+    else renderPlayerPage();
+    updateTabbar();
+    refreshNote();
+    if (view === 'history' || view === 'search') {
+      const sc = $(view === 'history' ? '#historyScroll' : '#searchScroll');
+      if (sc) sc.scrollTop = 0;
+    }
+  }
+
+  function handleAction(action, el) {
+    switch (action) {
+      case 'tab': showView(el.dataset.tab); break;
+      case 'center-play': centerPlay(); break;
+      case 'open-player': showView('player'); break;
+      case 'prev': prevTrack(); break;
+      case 'next': nextTrack(false); break;
+      case 'toggle-mode': toggleMode(); break;
+      case 'play-song': playFromSource(el.dataset.source, el.dataset.song); break;
+      case 'do-search': runSearch(); break;
+      case 'suggest': {
+        const word = el.dataset.word || '';
+        const inp = $('#searchInput');
+        if (inp) inp.value = word;
+        runSearch(word);
+        break;
+      }
+      case 'clear-search': {
+        state.search.query = '';
+        state.search.ran = false;
+        const inp = $('#searchInput');
+        if (inp) { inp.value = ''; inp.focus(); }
+        syncSearchClear();
+        renderSearchBody();
+        break;
+      }
+      case 'open-settings': openSettings(); break;
+      case 'close-settings': closeSettings(); break;
+      case 'open-detail-settings': openDetailSettings(); break;
+      case 'back-settings-main': backToSettingsMain(); break;
+      case 'toggle-detail': toggleDetail(el.dataset.key, el.dataset.label); break;
+      case 'cycle-detail': cycleQuality(); break;
+      case 'detail-demo': toast('演示：' + (el.dataset.label || '详细设置')); break;
+      case 'set-font': setFontMode(el.dataset.mode); break;
+      case 'toggle-theme': toggleTheme(); break;
+      default: break;
+    }
+  }
+
+  function handleDemo(kind) {
+    if (kind === 'open-player') showView('player');
+    else if (kind === 'open-settings') openSettings();
+    else if (kind === 'toggle-theme') toggleTheme();
+  }
+
+  function updateClock() {
+    const d = new Date();
+    const m = d.getMinutes() < 10 ? '0' + d.getMinutes() : String(d.getMinutes());
+    const el = $('#clock');
+    if (el) el.textContent = `${d.getHours()}:${m}`;
+  }
+
+  function tick() {
+    if (!state.playing || !state.current) return;
+    state.progress += 1;
+    if (state.progress >= state.duration) {
+      if (state.mode === 'single') {
+        state.progress = 0;
+        refreshPlaybackUI();
+      } else nextTrack(true);
+      return;
+    }
+    updateProgressUI();
+  }
+
+  document.addEventListener('click', (e) => {
+    const t = e.target;
+    if (!t || !t.closest) return;
+    const demoEl = t.closest('[data-demo]');
+    if (demoEl) { handleDemo(demoEl.dataset.demo); return; }
+    const el = t.closest('[data-action]');
+    if (!el) return;
+    handleAction(el.dataset.action, el);
+  });
+
+  document.addEventListener('input', (e) => {
+    const t = e.target;
+    if (!t) return;
+    if (t.id === 'searchInput') {
+      state.search.query = t.value;
+      state.search.ran = false;
+      syncSearchClear();
+      renderSearchBody();
+    } else if (t.id === 'seek') {
+      seekTo(t.value);
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    const t = e.target;
+    if (t && t.id === 'searchInput' && e.key === 'Enter') {
+      e.preventDefault();
+      runSearch(t.value);
+      return;
+    }
+    if (e.key === 'Escape') {
+      if (state.settingsOpen) {
+        if (state.settingsPage === 'detail') backToSettingsMain();
+        else closeSettings();
+      } else if (state.view === 'player') showView('history');
+    }
+  });
+
+  function init() {
+    $('#screen').dataset.theme = state.theme;
+    $('#screen').style.setProperty('--fs', String(FONT_INFO[state.fontMode].scale));
+    showView('history');
+    updateProgressUI();
+    updateNote('history');
+    updateClock();
+    setInterval(updateClock, 30000);
+    setInterval(tick, 1000);
+  }
+
+  init();
+
+
+})();
+
+</script>
+</body>
+</html>

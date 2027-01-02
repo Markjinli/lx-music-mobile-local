@@ -10,7 +10,6 @@ export const installApk = (filePath: string, fileProviderAuthority: string) => U
 
 export const canInstallApks = UtilsModule.canInstallApks as () => Promise<boolean>
 export const openInstallSettings = UtilsModule.openInstallSettings as () => Promise<void>
-export const testApkInstall = UtilsModule.testApkInstall as () => Promise<void>
 
 
 export const screenkeepAwake = () => {
