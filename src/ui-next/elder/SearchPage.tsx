@@ -1,6 +1,9 @@
-import { memo, useRef, useState } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import {
+  ActivityIndicator,
+  Keyboard,
   ScrollView,
+  StyleSheet,
   Text as RNText,
   TextInput,
   TouchableOpacity,
@@ -11,11 +14,14 @@ import {
 import { Icon } from '@/components/common/Icon'
 import { ElderEmptyNote, ElderSongCard } from './components'
 import { useElderTheme } from './theme'
+import { SearchSuggestions } from './SearchSuggestions'
 
 export interface ElderSearchPageProps {
   query: string
   ran: boolean
   results: LX.Music.MusicInfoOnline[]
+  resultsQuery: string
+  timings: string[]
   loading: boolean
   error: string | null
   currentId: string | null
@@ -37,6 +43,8 @@ export const ElderSearchPage = memo(({
   query,
   ran,
   results,
+  resultsQuery,
+  timings,
   loading,
   error,
   currentId,
@@ -53,12 +61,26 @@ export const ElderSearchPage = memo(({
   initialScrollY,
   onScrollY,
 }: ElderSearchPageProps) => {
-  const { palette, fs } = useElderTheme()
+  const { palette, fs, dark } = useElderTheme()
   const [focused, setFocused] = useState(false)
   const inputRef = useRef<TextInput>(null)
   const scrollRef = useRef<ScrollView>(null)
   const restoredRef = useRef(false)
   const trimmed = query.trim()
+  const showTips = focused && !!trimmed
+
+  useEffect(() => {
+    const listener = Keyboard.addListener('keyboardDidHide', () => { inputRef.current?.blur() })
+    return () => { listener.remove() }
+  }, [])
+
+  const submit = (word = trimmed) => {
+    if (!word) return
+    setFocused(false)
+    inputRef.current?.blur()
+    scrollRef.current?.scrollTo({ y: 0, animated: false })
+    onRunSearch(word)
+  }
 
   const handleClear = () => {
     onClear()
@@ -75,8 +97,10 @@ export const ElderSearchPage = memo(({
     onScrollY(e.nativeEvent.contentOffset.y)
   }
 
+  const resultQuery = resultsQuery || trimmed
+
   const renderBody = () => {
-    if (!trimmed || !ran) {
+    if (!trimmed || (!results.length && (!ran || loading || !!error || (resultsQuery !== '' && resultsQuery !== trimmed)))) {
       return (
         <>
           <View style={{
@@ -125,7 +149,7 @@ export const ElderSearchPage = memo(({
                     >
                       <TouchableOpacity
                         activeOpacity={0.82}
-                        onPress={() => { onRunSearch(word) }}
+                        onPress={() => { submit(word) }}
                         style={{
                           flex: 1,
                           flexDirection: 'row',
@@ -171,18 +195,10 @@ export const ElderSearchPage = memo(({
       )
     }
 
-    if (loading) {
-      return <ElderEmptyNote text="正在搜索…" />
-    }
-
-    if (error) {
-      return <ElderEmptyNote text={error} />
-    }
-
     if (!results.length) {
       return (
         <ElderEmptyNote
-          text={`没有找到「${trimmed}」相关的歌。\n可以换成歌名，或者试试输入歌手名字。`}
+          text={`没有找到「${resultQuery}」相关的歌。\n可以换成歌名，或者试试输入歌手名字。`}
         />
       )
     }
@@ -201,7 +217,7 @@ export const ElderSearchPage = memo(({
           <RNText
             allowFontScaling={false}
             style={{ fontSize: fs(19), fontWeight: '800', color: palette.text, flexShrink: 1 }}
-          >和「{trimmed}」有关的歌</RNText>
+          >和「{resultQuery}」有关的歌</RNText>
           <RNText
             allowFontScaling={false}
             style={{ fontSize: fs(16), fontWeight: '600', color: palette.muted, flexShrink: 0 }}
@@ -224,7 +240,8 @@ export const ElderSearchPage = memo(({
   }
 
   return (
-    <ScrollView
+    <View style={{ flex: 1 }}>
+      <ScrollView
       ref={scrollRef}
       style={{ flex: 1 }}
       contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 14, paddingBottom: 28 }}
@@ -289,7 +306,7 @@ export const ElderSearchPage = memo(({
             ref={inputRef}
             value={query}
             onChangeText={onChangeQuery}
-            onSubmitEditing={() => { onRunSearch() }}
+            onSubmitEditing={() => { submit() }}
             onFocus={() => { setFocused(true) }}
             onBlur={() => { setFocused(false) }}
             placeholder="输入歌名或歌手"
@@ -330,7 +347,7 @@ export const ElderSearchPage = memo(({
         <TouchableOpacity
           activeOpacity={0.85}
           accessibilityLabel="搜索"
-          onPress={() => { onRunSearch() }}
+          onPress={() => { submit() }}
           style={{
             flexDirection: 'row',
             alignItems: 'center',
@@ -355,8 +372,56 @@ export const ElderSearchPage = memo(({
         </TouchableOpacity>
       </View>
 
-      {renderBody()}
-    </ScrollView>
+        {!showTips && timings.length > 0 && (
+          <View style={{ marginTop: 12, padding: 12, borderRadius: 16, backgroundColor: palette.surface }}>
+            {timings.map((line, index) => (
+              <RNText key={index} allowFontScaling={false} style={{ color: palette.text2, fontSize: fs(15), lineHeight: fs(21) }}>{line}</RNText>
+            ))}
+          </View>
+        )}
+        {showTips
+          ? <SearchSuggestions key={trimmed} query={trimmed} history={history} onSearch={submit} />
+          : renderBody()}
+      </ScrollView>
+      {!showTips && (loading || error)
+        ? (
+            <View
+              pointerEvents="none"
+              style={[StyleSheet.absoluteFillObject, { alignItems: 'center', justifyContent: 'center' }]}
+            >
+              <View style={{
+                minWidth: 136,
+                paddingHorizontal: 22,
+                paddingVertical: 18,
+                borderRadius: 24,
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 10,
+                backgroundColor: dark ? 'rgba(24, 30, 39, 0.86)' : 'rgba(255, 255, 255, 0.9)',
+                borderWidth: 2,
+                borderColor: palette.borderStrong,
+                shadowColor: '#000',
+                shadowOpacity: 0.25,
+                shadowRadius: 20,
+                shadowOffset: { width: 0, height: 10 },
+                elevation: 10,
+              }}>
+                {loading
+                  ? <ActivityIndicator size="large" color={palette.accent} />
+                  : (
+                      <>
+                        <Icon name="close" size={44} color={palette.danger} />
+                        <RNText
+                          allowFontScaling={false}
+                          style={{ fontSize: fs(20), fontWeight: '800', color: palette.text }}
+                        >搜索失败</RNText>
+                      </>
+                    )}
+              </View>
+            </View>
+          )
+        : null}
+    </View>
   )
 })
 

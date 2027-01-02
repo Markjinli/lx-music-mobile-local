@@ -8,6 +8,7 @@ import PageContent from '@/components/PageContent'
 import StatusBar from '@/components/common/StatusBar'
 import { setComponentId } from '@/core/common'
 import { COMPONENT_IDS } from '@/config/constant'
+import { AutoSourceDebugOverlay } from '@/ui-next/AutoSourceDebugOverlay'
 
 export default ({ componentId }: { componentId: string }) => {
   const isHorizontalMode = useHorizontalMode()
@@ -25,6 +26,7 @@ export default ({ componentId }: { componentId: string }) => {
           ? <Horizontal componentId={componentId} />
           : <Vertical componentId={componentId} />
       }
+      <AutoSourceDebugOverlay />
     </PageContent>
   )
 }

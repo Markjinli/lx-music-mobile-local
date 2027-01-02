@@ -10,6 +10,9 @@ import {
 } from './screenNames'
 
 import themeState from '@/store/theme/state'
+import settingState from '@/store/setting/state'
+import { readElderSettings } from '@/ui-next/elder/useElderSettings'
+import { ELDER_DARK, ELDER_LIGHT } from '@/ui-next/elder/theme'
 import { NAV_SHEAR_NATIVE_IDS } from '@/config/constant'
 import { getStatusBarStyle } from './utils'
 import { windowSizeTools } from '@/utils/windowSizeTools'
@@ -53,6 +56,9 @@ export async function pushHomeScreen() {
   */
 
   const theme = themeState.theme
+  const elder = settingState.setting['common.useElderUi']
+  const dark = elder ? !!(await readElderSettings().catch(() => null))?.dark : theme.isDark
+  const background = elder ? (dark ? ELDER_DARK.bg : ELDER_LIGHT.bg) : theme['c-content-background']
   return Navigation.setRoot({
     root: {
       stack: {
@@ -68,15 +74,15 @@ export async function pushHomeScreen() {
               statusBar: {
                 drawBehind: true,
                 visible: true,
-                style: getStatusBarStyle(theme.isDark),
+                style: getStatusBarStyle(dark),
                 backgroundColor: 'transparent',
               },
               navigationBar: {
                 // visible: false,
-                backgroundColor: theme['c-content-background'],
+                backgroundColor: background,
               },
               layout: {
-                componentBackgroundColor: theme['c-content-background'],
+                componentBackgroundColor: background,
               },
             },
           },

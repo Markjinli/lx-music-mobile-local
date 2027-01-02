@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { View } from 'react-native'
 import { useHorizontalMode } from '@/utils/hooks'
 import PageContent from '@/components/PageContent'
 import { setComponentId } from '@/core/common'
@@ -10,6 +11,7 @@ import settingState from '@/store/setting/state'
 import NextHome from '@/ui-next'
 import { ElderHome } from '@/ui-next/elder/ElderHome'
 import { useUiMode } from '@/ui-next/uiMode'
+import { AutoSourceDebugOverlay } from '@/ui-next/AutoSourceDebugOverlay'
 
 
 interface Props {
@@ -34,16 +36,27 @@ export default ({ componentId }: Props) => {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  if (uiMode === 'elder') return <ElderHome />
-  if (uiMode === 'modern') return <NextHome />
+  let content: React.ReactNode
+  if (uiMode === 'elder') {
+    content = <ElderHome />
+  } else if (uiMode === 'modern') {
+    content = <NextHome />
+  } else {
+    content = (
+      <PageContent>
+        {
+          isHorizontalMode
+            ? <Horizontal />
+            : <Vertical />
+        }
+      </PageContent>
+    )
+  }
 
   return (
-    <PageContent>
-      {
-        isHorizontalMode
-          ? <Horizontal />
-          : <Vertical />
-      }
-    </PageContent>
+    <View style={{ flex: 1 }}>
+      {content}
+      <AutoSourceDebugOverlay />
+    </View>
   )
 }

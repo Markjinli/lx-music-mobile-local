@@ -12,7 +12,7 @@ export interface ElderDockProps {
 }
 
 export const ElderDock = memo(({ view, onChangeView, onCenterPress }: ElderDockProps) => {
-  const { palette, fs } = useElderTheme()
+  const { palette } = useElderTheme()
   const isPlay = useIsPlay()
   const centerLabel = isPlay ? '暂停' : '播放'
 
@@ -20,7 +20,7 @@ export const ElderDock = memo(({ view, onChangeView, onCenterPress }: ElderDockP
     <View style={{ backgroundColor: palette.bg, paddingHorizontal: 12, paddingTop: 6 }}>
       <View style={{
         flexDirection: 'row',
-        alignItems: 'flex-start',
+        alignItems: 'center',
         justifyContent: 'center',
         paddingTop: 6,
         paddingBottom: 10,
@@ -37,33 +37,21 @@ export const ElderDock = memo(({ view, onChangeView, onCenterPress }: ElderDockP
             accessibilityLabel={view === 'player' ? centerLabel : `${centerLabel}并进入播放页`}
             onPress={onCenterPress}
             style={{
-              width: 76,
-              height: 76,
-              borderRadius: 38,
+              width: 64,
+              height: 64,
+              borderRadius: 32,
               alignItems: 'center',
               justifyContent: 'center',
-              backgroundColor: palette.buttonBg,
-              borderWidth: view === 'player' ? 4 : 0,
-              borderColor: view === 'player' ? palette.accentSoft : 'transparent',
-              shadowColor: palette.buttonBg,
-              shadowOpacity: 0.3,
-              shadowRadius: 12,
+              backgroundColor: palette.accent,
+              shadowColor: '#000',
+              shadowOpacity: 0.25,
+              shadowRadius: 18,
               shadowOffset: { width: 0, height: 8 },
               elevation: 8,
             }}
           >
-            <Icon name={isPlay ? 'pause' : 'play'} size={36} color={palette.buttonText} />
+            <DockPlayIcon playing={isPlay} color={palette.onAccent} />
           </TouchableOpacity>
-          <RNText
-            allowFontScaling={false}
-            style={{
-              marginTop: 4,
-              fontSize: fs(16),
-              fontWeight: view === 'player' ? '800' : '700',
-              color: view === 'player' ? palette.accent : palette.text2,
-              lineHeight: fs(16) * 1.15,
-            }}
-          >{centerLabel}</RNText>
         </View>
         <DockTab
           label="搜索"
@@ -77,6 +65,41 @@ export const ElderDock = memo(({ view, onChangeView, onCenterPress }: ElderDockP
 })
 
 ElderDock.displayName = 'ElderDock'
+
+const DockPlayIcon = memo(({ playing, color }: { playing: boolean, color: string }) => {
+  if (playing) {
+    return (
+      <View style={{
+        width: 28,
+        height: 28,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 3.5,
+      }}>
+        <View style={{ width: 5, height: 17, borderRadius: 2, backgroundColor: color }} />
+        <View style={{ width: 5, height: 17, borderRadius: 2, backgroundColor: color }} />
+      </View>
+    )
+  }
+  return (
+    <View style={{ width: 28, height: 28, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{
+        width: 0,
+        height: 0,
+        marginLeft: 3,
+        borderTopWidth: 10,
+        borderBottomWidth: 10,
+        borderLeftWidth: 17,
+        borderTopColor: 'transparent',
+        borderBottomColor: 'transparent',
+        borderLeftColor: color,
+      }} />
+    </View>
+  )
+})
+
+DockPlayIcon.displayName = 'DockPlayIcon'
 
 const DockTab = memo(({
   label,

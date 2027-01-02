@@ -9,10 +9,51 @@ import {
 import { Icon } from '@/components/common/Icon'
 import { useStatusbarHeight } from '@/store/common/hook'
 import SettingVerticalMain from '@/screens/Home/Views/Setting/Vertical/Main'
-import { toast } from '@/utils/tools'
 import { ElderSwitch } from './components'
-import { ELDER_FONT_INFO, ELDER_FONT_MODES, useElderTheme } from './theme'
+import { ELDER_FONT_INFO, ELDER_FONT_MODES, PREVIEW_COUNTS, useElderTheme } from './theme'
 import type { ElderSettingsPage } from './types'
+
+function Options<T extends string | number>({ title, options, value, select }: {
+  title: string
+  options: readonly T[]
+  value: T
+  select: (item: T) => void
+}) {
+  const { palette, fs } = useElderTheme()
+  return (
+    <View>
+      <RNText allowFontScaling={false} style={{ fontSize: fs(22), fontWeight: '800', color: palette.text }}>{title}</RNText>
+      <View style={{ flexDirection: 'row', gap: 6, marginTop: 10 }}>
+        {options.map(item => {
+          const selected = value === item
+          const label = typeof item === 'number' ? `${item} 行` : ELDER_FONT_INFO[item as keyof typeof ELDER_FONT_INFO].label
+          return (
+            <TouchableOpacity
+              key={item}
+              accessibilityRole="button"
+              accessibilityLabel={`${title} ${label}`}
+              accessibilityState={{ selected }}
+              onPress={() => { select(item) }}
+              style={{
+                flex: 1,
+                minHeight: 52,
+                borderRadius: 14,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: selected ? palette.accent : palette.surface2,
+              }}
+            >
+              <RNText
+                allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit
+                style={{ fontSize: fs(19), fontWeight: '800', color: selected ? palette.onAccent : palette.text }}
+              >{label}</RNText>
+            </TouchableOpacity>
+          )
+        })}
+      </View>
+    </View>
+  )
+}
 
 export interface ElderSettingsOverlayProps {
   page: ElderSettingsPage
@@ -27,7 +68,7 @@ export const ElderSettingsOverlay = memo(({
   onOpenDetail,
   onBackToMain,
 }: ElderSettingsOverlayProps) => {
-  const { palette, fs, fontMode, setFontMode, dark, setDark } = useElderTheme()
+  const { palette, fs, fontMode, setFontMode, lyricFont, setLyricFont, preview, setPreview, dark, setDark } = useElderTheme()
   const statusbarHeight = useStatusbarHeight()
 
   const handleBack = () => {
@@ -102,52 +143,11 @@ export const ElderSettingsOverlay = memo(({
                 shadowOffset: { width: 0, height: 6 },
                 elevation: 4,
               }}>
-                <RNText
-                  allowFontScaling={false}
-                  style={{ fontSize: fs(23), fontWeight: '800', color: palette.text, lineHeight: fs(23) * 1.35 }}
-                >字体大小</RNText>
-                <RNText
-                  allowFontScaling={false}
-                  style={{ marginTop: 4, fontSize: fs(17), lineHeight: fs(17) * 1.55, color: palette.muted }}
-                >选一个看着舒服的大小</RNText>
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 14 }}>
-                  {ELDER_FONT_MODES.map(mode => {
-                    const info = ELDER_FONT_INFO[mode]
-                    const active = fontMode === mode
-                    return (
-                      <TouchableOpacity
-                        key={mode}
-                        activeOpacity={0.8}
-                        onPress={() => {
-                          if (active) return
-                          setFontMode(mode)
-                          toast('字体已调为 ' + info.label)
-                        }}
-                        style={{
-                          width: '48%',
-                          minHeight: 60,
-                          paddingVertical: 6,
-                          paddingHorizontal: 8,
-                          borderRadius: 18,
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          backgroundColor: active ? palette.accent : palette.surface2,
-                          borderWidth: 2,
-                          borderColor: active ? palette.accent : palette.border,
-                        }}
-                      >
-                        <RNText
-                          allowFontScaling={false}
-                          style={{
-                            fontSize: fs(21),
-                            fontWeight: '800',
-                            color: active ? palette.onAccent : palette.text,
-                          }}
-                        >{info.label}</RNText>
-                      </TouchableOpacity>
-                    )
-                  })}
-                </View>
+                <Options title="界面字体大小" options={ELDER_FONT_MODES} value={fontMode} select={setFontMode} />
+                <View style={{ height: 1, backgroundColor: palette.border, marginVertical: 18 }} />
+                <Options title="歌词字体大小" options={ELDER_FONT_MODES} value={lyricFont} select={setLyricFont} />
+                <View style={{ height: 18 }} />
+                <Options title="歌词提前显示" options={PREVIEW_COUNTS} value={preview} select={setPreview} />
               </View>
 
               <View style={{

@@ -146,6 +146,7 @@ const ElderHomeInner = memo(() => {
                   currentId={currentSong?.id ?? null}
                   isPlay={isPlay}
                   songLoading={songLoading}
+                  onRemove={history.remove}
                   onPlaySong={handlePlayHistory}
                 />
               )
@@ -156,6 +157,8 @@ const ElderHomeInner = memo(() => {
                   query={search.query}
                   ran={search.ran}
                   results={search.results}
+                  resultsQuery={search.resultsQuery}
+                  timings={search.timings}
                   loading={search.loading}
                   error={search.error}
                   currentId={currentSong?.id ?? null}
@@ -202,12 +205,10 @@ export const ElderHome = memo(() => {
     palette: settings.dark ? ELDER_DARK : ELDER_LIGHT,
     scale,
     fs: (size: number) => size * scale,
-    fontMode: settings.fontMode,
-    setFontMode: settings.setFontMode,
-    dark: settings.dark,
-    setDark: settings.setDark,
-  }), [settings.dark, settings.fontMode, settings.setFontMode, settings.setDark, scale])
+    ...settings,
+  }), [settings, scale])
 
+  if (!settings.loaded) return <View style={{ flex: 1 }} />
   return (
     <ElderThemeContext.Provider value={themeValue}>
       <ElderHomeInner />

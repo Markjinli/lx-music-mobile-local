@@ -182,6 +182,11 @@ declare global {
       'player.isAutoSwitchSource': boolean
 
       /**
+       * 播放链接加载时在底部悬浮显示音源切换调试信息
+       */
+      'player.isDebugMode': boolean
+
+      /**
        * 其他应用播放声音时是否自动暂停
        */
       'player.isHandleAudioFocus': boolean
@@ -365,6 +370,8 @@ declare global {
        * 添加歌曲到我的列表时的方式
        */
       'list.addMusicLocationType': AddMusicLocationType
+
+      'download.directory': string
 
       /**
        * 文件命名方式

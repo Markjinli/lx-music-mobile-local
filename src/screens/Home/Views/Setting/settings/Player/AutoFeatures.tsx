@@ -10,6 +10,7 @@ export default memo(() => {
   const t = useI18n()
   const isAutoDownload = useSettingValue('player.isAutoDownload')
   const isAutoSwitchSource = useSettingValue('player.isAutoSwitchSource')
+  const isDebugMode = useSettingValue('player.isDebugMode')
 
   return (
     <View style={styles.content}>
@@ -24,6 +25,12 @@ export default memo(() => {
         onChange={(value) => { updateSetting({ 'player.isAutoSwitchSource': value }) }}
         helpDesc={t('setting_play_auto_switch_source_tip')}
         label={t('setting_play_auto_switch_source')}
+      />
+      <CheckBoxItem
+        check={isDebugMode}
+        onChange={(value) => { updateSetting({ 'player.isDebugMode': value }) }}
+        helpDesc={t('setting_play_debug_mode_tip')}
+        label={t('setting_play_debug_mode')}
       />
     </View>
   )

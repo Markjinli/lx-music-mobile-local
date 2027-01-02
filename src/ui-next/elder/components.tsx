@@ -10,12 +10,15 @@ import {
   type ViewStyle,
 } from 'react-native'
 import { Icon } from '@/components/common/Icon'
+import Image from '@/components/common/Image'
 import { useDrag } from '@/utils/hooks'
 import { firstChar, hashSeed, viewSong } from '../utils'
 import { useElderTheme, ELDER_COVER_COLORS } from './theme'
 
 export const ElderCover = memo(({
   title,
+  url,
+  placeholderIcon,
   seed,
   size,
   radius,
@@ -23,6 +26,8 @@ export const ElderCover = memo(({
   style,
 }: {
   title?: string
+  url?: string | null
+  placeholderIcon?: 'album' | 'music_time'
   seed?: string | number
   size: number
   radius?: number
@@ -30,6 +35,8 @@ export const ElderCover = memo(({
   style?: StyleProp<ViewStyle>
 }) => {
   const { scale } = useElderTheme()
+  const [error, setError] = useState(false)
+  useEffect(() => { setError(false) }, [url])
   const color = ELDER_COVER_COLORS[hashSeed(seed ?? title ?? '') % ELDER_COVER_COLORS.length]
   const r = radius ?? Math.round(size * 0.24)
   const fontSize = textSize ?? Math.round(size * 0.48 * scale)
@@ -39,21 +46,35 @@ export const ElderCover = memo(({
       height: size,
       borderRadius: r,
       backgroundColor: color,
+      overflow: 'hidden',
       alignItems: 'center',
       justifyContent: 'center',
       flexShrink: 0,
     }, style]}>
-      <RNText
-        allowFontScaling={false}
-        style={{
-          fontSize,
-          fontWeight: '800',
-          color: '#fff',
-          textShadowColor: 'rgba(0, 0, 0, 0.25)',
-          textShadowOffset: { width: 0, height: 2 },
-          textShadowRadius: 8,
-        }}
-      >{firstChar(title)}</RNText>
+      {placeholderIcon
+        ? <Icon name={placeholderIcon} size={Math.round(size * 0.42)} color="rgba(255, 255, 255, 0.92)" />
+        : (
+            <RNText
+              allowFontScaling={false}
+              style={{
+                fontSize,
+                fontWeight: '800',
+                color: '#fff',
+                textShadowColor: 'rgba(0, 0, 0, 0.25)',
+                textShadowOffset: { width: 0, height: 2 },
+                textShadowRadius: 8,
+              }}
+            >{firstChar(title)}</RNText>
+          )}
+      {url && !error
+        ? (
+            <Image
+              url={url}
+              style={StyleSheet.absoluteFillObject}
+              onError={() => { setError(true) }}
+            />
+          )
+        : null}
     </View>
   )
 })
@@ -66,9 +87,10 @@ export interface ElderSongCardProps {
   playing?: boolean
   loading?: boolean
   onPress: () => void
+  editing?: boolean
 }
 
-export const ElderSongCard = memo(({ music, current, playing, loading, onPress }: ElderSongCardProps) => {
+export const ElderSongCard = memo(({ music, current, playing, loading, editing, onPress }: ElderSongCardProps) => {
   const { palette, fs } = useElderTheme()
   const song = viewSong(music)
   const titleColor = current ? palette.accent : palette.text
@@ -89,7 +111,7 @@ export const ElderSongCard = memo(({ music, current, playing, loading, onPress }
         borderColor: current ? palette.accent : palette.border,
       }}
     >
-      <ElderCover title={song.name} seed={song.id || song.name} size={66} radius={16} textSize={Math.round(fs(32))} />
+      <ElderCover title={song.name} url={song.pic} seed={song.id || song.name} size={66} radius={16} textSize={Math.round(fs(32))} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <RNText
           allowFontScaling={false}
@@ -127,13 +149,11 @@ export const ElderSongCard = memo(({ music, current, playing, loading, onPress }
         alignItems: 'center',
         justifyContent: 'center',
         flexShrink: 0,
-        backgroundColor: current ? palette.accent : palette.accentSoft,
+        backgroundColor: editing ? palette.surface2 : current ? palette.accent : palette.accentSoft,
       }}>
-        <Icon
-          name={current && playing ? 'pause' : 'play'}
-          size={28}
-          color={current ? palette.onAccent : palette.accent}
-        />
+        {editing
+          ? <RNText allowFontScaling={false} style={{ fontSize: fs(18), fontWeight: '800', color: palette.danger }}>删除</RNText>
+          : <Icon name={current && playing ? 'pause' : 'play'} size={28} color={current ? palette.onAccent : palette.accent} />}
       </View>
     </TouchableOpacity>
   )

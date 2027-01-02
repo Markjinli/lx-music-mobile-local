@@ -2,7 +2,9 @@
 
     <!-- Base application theme. -->
     <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
-        <!-- Customize your theme here. -->
+        <!-- The app's dark preference can differ from Android's night mode. -->
+        <item name="android:windowBackground">#0f1319</item>
+        <item name="android:windowSplashScreenBackground">#0f1319</item>
         <item name="android:editTextBackground">@drawable/rn_edit_text_material</item>
     </style>
 

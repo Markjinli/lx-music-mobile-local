@@ -30,6 +30,7 @@ const defaultSetting: LX.AppSetting = {
   'player.isAutoCleanPlayedList': false,
   'player.isAutoDownload': true,
   'player.isAutoSwitchSource': true,
+  'player.isDebugMode': false,
   'player.isHandleAudioFocus': true,
   'player.isEnableAudioOffload': false,
   'player.isShowLyricTranslation': false,
@@ -72,6 +73,7 @@ const defaultSetting: LX.AppSetting = {
   'list.isSaveScrollLocation': true,
   'list.addMusicLocationType': 'top',
 
+  'download.directory': '',
   'download.fileName': '歌名 - 歌手',
 
   'sync.enable': false,

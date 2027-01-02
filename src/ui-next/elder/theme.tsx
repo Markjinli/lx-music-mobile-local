@@ -1,16 +1,18 @@
 import { createContext, useContext } from 'react'
 
-export type ElderFontMode = 'xs' | 'sm' | 'md' | 'lg' | 'xl'
+export type ElderFontMode = 'sm' | 'md' | 'lg' | 'xl'
 
 export const ELDER_FONT_INFO: Record<ElderFontMode, { label: string, scale: number }> = {
-  xs: { label: '小', scale: 0.72 },
-  sm: { label: '中等偏小', scale: 0.8 },
-  md: { label: '中等', scale: 0.9 },
-  lg: { label: '中等偏大', scale: 1.0 },
-  xl: { label: '大', scale: 1.12 },
+  sm: { label: '小', scale: 0.8 },
+  md: { label: '中', scale: 0.9 },
+  lg: { label: '大', scale: 1.0 },
+  xl: { label: '特大', scale: 1.12 },
 }
 
-export const ELDER_FONT_MODES: ElderFontMode[] = ['xs', 'sm', 'md', 'lg', 'xl']
+export const ELDER_FONT_MODES: ElderFontMode[] = ['sm', 'md', 'lg', 'xl']
+
+export const PREVIEW_COUNTS = [2, 3, 4] as const
+export type PreviewCount = typeof PREVIEW_COUNTS[number]
 
 export interface ElderPalette {
   bg: string
@@ -91,6 +93,10 @@ export interface ElderThemeValue {
   scale: number
   fontMode: ElderFontMode
   setFontMode: (mode: ElderFontMode) => void
+  lyricFont: ElderFontMode
+  setLyricFont: (mode: ElderFontMode) => void
+  preview: PreviewCount
+  setPreview: (count: PreviewCount) => void
   dark: boolean
   setDark: (dark: boolean) => void
 }

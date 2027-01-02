@@ -7,8 +7,21 @@ import { requestMsg } from '@/utils/message'
 import settingState from '@/store/setting/state'
 import { setApiSource } from '@/core/apiSource'
 import { getOtherSource, getPlayQuality, handleGetOnlineMusicUrl } from './utils'
+import {
+  clearAutoSourceDebug,
+  finishAutoSourceDebug,
+  startAutoSourceDebugAttempt,
+  startAutoSourceDebugSearch,
+} from './autoSourceDebug'
 
 const SOURCE_TIMEOUT = 5000
+const PLATFORM_NAMES: Record<string, string> = {
+  kw: '酷我音乐',
+  kg: '酷狗音乐',
+  tx: 'QQ音乐',
+  wy: '网易云音乐',
+  mg: '咪咕音乐',
+}
 
 export interface AutoSourceMusicUrlResult {
   url: string
@@ -48,21 +61,30 @@ const withTimeout = async<T>(promise: Promise<T>, ms: number): Promise<T> => {
   })
 }
 
-const getCandidateApiIds = async(): Promise<string[]> => {
-  let ids: string[] = []
+const getCandidateApis = async(): Promise<Array<{ id: string, name: string }>> => {
+  let apis: Array<{ id: string, name: string }> = []
   try {
     const list = await getUserApiList()
-    ids = list.map(api => api.id).filter(Boolean)
+    apis = list
+      .filter(api => api.id)
+      .map(api => ({ id: api.id, name: api.name || api.id }))
   } catch (err) {
     console.log('[autoSource] get user api list failed', err)
   }
+  const seen = new Set<string>()
+  apis = apis.filter(api => {
+    if (seen.has(api.id)) return false
+    seen.add(api.id)
+    return true
+  })
   const current = settingState.setting['common.apiSource']
-  if (current) {
-    const index = ids.indexOf(current)
-    if (index > -1) ids.splice(index, 1)
-    ids.unshift(current)
+  if (!current) return apis
+  const currentIndex = apis.findIndex(api => api.id === current)
+  if (currentIndex > -1) {
+    const [selected] = apis.splice(currentIndex, 1)
+    return [selected, ...apis]
   }
-  return Array.from(new Set(ids))
+  return [{ id: current, name: current }, ...apis]
 }
 
 const ensureApiSource = async(apiId: string, deadline: number) => {
@@ -118,17 +140,28 @@ const tryAllApiSources = async(
   jobId: number,
   onSwitchSource?: () => void,
 ): Promise<AutoSourceMusicUrlResult> => {
-  const ids = await getCandidateApiIds()
-  if (!ids.length) throw new Error('no api source')
+  const apis = await getCandidateApis()
+  if (!apis.length) throw new Error('no api source')
   let lastError: unknown
-  for (let i = 0; i < ids.length; i++) {
+  for (let i = 0; i < apis.length; i++) {
     if (jobId !== currentJobId) throw new Error(requestMsg.cancelRequest)
     if (i > 0) {
       try {
         onSwitchSource?.()
       } catch {}
     }
-    const apiId = ids[i]
+    const { id: apiId, name: apiName } = apis[i]
+    startAutoSourceDebugAttempt({
+      jobId,
+      apiName,
+      platformName: PLATFORM_NAMES[musicInfo.source] ?? musicInfo.source,
+      songName: musicInfo.name,
+      singer: musicInfo.singer,
+      startedAt: Date.now(),
+      timeoutMs: SOURCE_TIMEOUT,
+      attempt: i + 1,
+      total: apis.length,
+    })
     try {
       const result = await attemptSource(musicInfo, quality, apiId, jobId)
       console.log(`[autoSource] ${musicInfo.source} ${musicInfo.name} 使用音源 ${apiId} 获取成功`)
@@ -201,37 +234,45 @@ export const getOnlineMusicUrlWithAutoSource = async({
   allowToggleSource: boolean
   onToggleSource: (musicInfo?: LX.Music.MusicInfoOnline) => void
 }): Promise<AutoSourceMusicUrlResult> => {
+  const jobId = ++currentJobId
+  clearAutoSourceDebug()
   if (!settingState.setting['player.isAutoSwitchSource']) {
     return handleGetOnlineMusicUrl({ musicInfo, quality, onToggleSource, isRefresh, allowToggleSource })
   }
-  const jobId = ++currentJobId
   let lastError: unknown
   try {
-    return await tryAllApiSources(musicInfo, quality, jobId, () => { onToggleSource() })
-  } catch (err: any) {
-    if (err?.message === requestMsg.cancelRequest) throw err
-    lastError = err
-    console.log('[autoSource] all api sources failed for current platform:', err?.message ?? err)
-  }
-
-  if (!allowToggleSource) throw toError(lastError, 'source failed')
-
-  const candidates = await findFallbackSongs(musicInfo)
-  for (const candidate of candidates) {
-    if (jobId !== currentJobId) throw new Error(requestMsg.cancelRequest)
     try {
-      onToggleSource(candidate)
-    } catch {}
-    try {
-      const result = await tryAllApiSources(candidate, undefined, jobId, () => { onToggleSource() })
-      console.log(`[autoSource] 已切换到其他平台 ${candidate.source}: ${candidate.name} - ${candidate.singer}`)
-      return result
+      return await tryAllApiSources(musicInfo, quality, jobId, () => { onToggleSource() })
     } catch (err: any) {
       if (err?.message === requestMsg.cancelRequest) throw err
-      console.log(`[autoSource] other platform ${candidate.source} failed:`, err?.message ?? err)
+      lastError = err
+      console.log('[autoSource] all api sources failed for current platform:', err?.message ?? err)
     }
-  }
 
-  toast('加载失败', 'long')
-  throw new Error('加载失败')
+    if (jobId !== currentJobId) throw new Error(requestMsg.cancelRequest)
+    if (!allowToggleSource) throw toError(lastError, 'source failed')
+
+    startAutoSourceDebugSearch({ jobId, songName: musicInfo.name, singer: musicInfo.singer })
+    const candidates = await findFallbackSongs(musicInfo)
+    for (const candidate of candidates) {
+      if (jobId !== currentJobId) throw new Error(requestMsg.cancelRequest)
+      try {
+        onToggleSource(candidate)
+      } catch {}
+      try {
+        const result = await tryAllApiSources(candidate, undefined, jobId, () => { onToggleSource() })
+        console.log(`[autoSource] 已切换到其他平台 ${candidate.source}: ${candidate.name} - ${candidate.singer}`)
+        return result
+      } catch (err: any) {
+        if (err?.message === requestMsg.cancelRequest) throw err
+        console.log(`[autoSource] other platform ${candidate.source} failed:`, err?.message ?? err)
+      }
+    }
+
+    if (jobId !== currentJobId) throw new Error(requestMsg.cancelRequest)
+    toast('加载失败', 'long')
+    throw new Error('加载失败')
+  } finally {
+    finishAutoSourceDebug(jobId)
+  }
 }

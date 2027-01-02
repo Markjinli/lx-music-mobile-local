@@ -1,25 +1,35 @@
 import { useEffect, useState } from 'react'
 import { getData, saveData } from '@/plugins/storage'
-import { ELDER_FONT_INFO, type ElderFontMode } from './theme'
+import { ELDER_FONT_MODES, PREVIEW_COUNTS, type PreviewCount, type ElderFontMode } from './theme'
 
 const SETTINGS_KEY = '@ui_next_elder_settings_v1'
 
+export const readElderSettings = async() => getData<Partial<ElderSettings>>(SETTINGS_KEY)
+
 interface ElderSettings {
-  fontMode: ElderFontMode
+  fontMode: ElderFontMode | 'xs'
+  lyricFont: ElderFontMode
+  preview: PreviewCount
   dark: boolean
 }
 
 export const useElderSettings = () => {
   const [fontMode, setFontMode] = useState<ElderFontMode>('md')
+  const [lyricFont, setLyricFont] = useState<ElderFontMode>('md')
+  const [preview, setPreview] = useState<PreviewCount>(2)
   const [dark, setDark] = useState(false)
   const [loaded, setLoaded] = useState(false)
 
   useEffect(() => {
     let cancelled = false
-    void getData<Partial<ElderSettings>>(SETTINGS_KEY).then(data => {
+    void readElderSettings().then(data => {
       if (cancelled) return
       if (data) {
-        if (data.fontMode && ELDER_FONT_INFO[data.fontMode]) setFontMode(data.fontMode)
+        const mode = data.fontMode === 'xs' ? 'sm' : data.fontMode
+        const initial = mode && ELDER_FONT_MODES.includes(mode) ? mode : 'md'
+        setFontMode(initial)
+        setLyricFont(data.lyricFont && ELDER_FONT_MODES.includes(data.lyricFont) ? data.lyricFont : initial)
+        if (data.preview && PREVIEW_COUNTS.includes(data.preview)) setPreview(data.preview)
         if (typeof data.dark === 'boolean') setDark(data.dark)
       }
       setLoaded(true)
@@ -32,11 +42,15 @@ export const useElderSettings = () => {
 
   useEffect(() => {
     if (!loaded) return
-    void saveData(SETTINGS_KEY, { fontMode, dark }).catch(err => { console.log(err) })
-  }, [fontMode, dark, loaded])
+    void saveData(SETTINGS_KEY, { fontMode, lyricFont, preview, dark }).catch(err => { console.log(err) })
+  }, [fontMode, lyricFont, preview, dark, loaded])
 
   return {
     fontMode,
+    lyricFont,
+    setLyricFont,
+    preview,
+    setPreview,
     dark,
     loaded,
     setFontMode,

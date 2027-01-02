@@ -28,7 +28,7 @@ import { checkIgnoringBatteryOptimization, checkNotificationPermission, debounce
 import { LIST_IDS } from '@/config/constant'
 import { addListMusics, removeListMusics } from '@/core/list'
 import { addDislikeInfo } from '@/core/dislikeList'
-import { autoDownloadMusic } from '@/core/autoDownload'
+import { autoDownloadMusic, findDownloadedMusic } from '@/core/autoDownload'
 
 // import { checkMusicFileAvailable } from '@renderer/utils/music'
 
@@ -99,7 +99,11 @@ const getMusicPlayUrl = async(musicInfo: LX.Music.MusicInfo | LX.Download.ListIt
   setStatusText(global.i18n.t('player__getting_url'))
   addLoadTimeout()
 
-  // const type = getPlayType(settingState.setting['player.isPlayHighQuality'], musicInfo)
+  if (!isRefresh && !isRetryed) {
+    const local = await findDownloadedMusic(musicInfo)
+    if (global.lx.isPlayedStop || diffCurrentMusicInfo(musicInfo)) return null
+    if (local) return 'file://' + local.split('/').map(part => encodeURIComponent(part)).join('/')
+  }
   let toggleMusicInfo = ('progress' in musicInfo ? musicInfo.metadata.musicInfo : musicInfo).meta.toggleMusicInfo
 
   return (toggleMusicInfo ? getMusicUrl({

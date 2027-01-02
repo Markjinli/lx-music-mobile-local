@@ -6,6 +6,50 @@ Project versioning adheres to [Semantic Versioning](http://semver.org/).
 Commit convention is based on [Conventional Commits](http://conventionalcommits.org).
 Change log format is based on [Keep a Changelog](http://keepachangelog.com/).
 
+## [1.9.5.270102.15](https://github.com/Markjinli/lx-music-mobile-local/compare/v1.9.5.270102.14...v1.9.5.270102.15) - 2027-01-02
+
+- 启动窗口使用深灰底色，简洁大字版在读取主题后显示首页。搜索框新增历史匹配和在线联想，点选建议直接搜索。
+
+## [1.9.5.270102.14](https://github.com/Markjinli/lx-music-mobile-local/compare/v1.9.5.270102.13...v1.9.5.270102.14) - 2027-01-02
+
+- 权限检测和歌曲下载目录仅保留在原版「基本设置」中，简洁大字版可从「其他设置」进入。
+
+## [1.9.5.270102.13](https://github.com/Markjinli/lx-music-mobile-local/compare/v1.9.5.270102.12...v1.9.5.270102.13) - 2027-01-02
+
+- 基本设置和简洁大字版新增权限检测、歌曲下载目录选择。再次播放时优先读取已下载的歌曲，找不到文件时再联网。
+
+## [1.9.5.270102.12](https://github.com/Markjinli/lx-music-mobile-local/compare/v1.9.5.270102.11...v1.9.5.270102.12) - 2027-01-02
+
+- 简洁大字版支持在歌单中点「管理」删除听歌记录。界面与歌词字号可分别选择小、中、大、特大，歌词可提前显示 2、3 或 4 行。
+
+## [1.9.5.270102.11](https://github.com/Markjinli/lx-music-mobile-local/compare/v1.9.5.270102.10...v1.9.5.270102.11) - 2027-01-02
+
+- 简洁大字版搜索改为分批显示。首批歌曲返回后即可播放，后续结果去重追加，每个平台最多等待 5 秒。开启调试模式可查看各平台耗时。
+
+## [1.9.5.270102.10](https://github.com/Markjinli/lx-music-mobile-local/compare/v1.9.5.270102.9...v1.9.5.270102.10) - 2027-01-02
+
+- 原版「设置 → 播放设置」新增调试模式开关：开启后，加载歌曲链接时在屏幕下方悬浮显示当前尝试的音源、音乐平台、已等待时间和 5 秒自动切换倒计时；跨平台查找同名歌曲时显示查找状态。
+
+## [1.9.5.270102.9](https://github.com/Markjinli/lx-music-mobile-local/compare/v1.9.5.270102.8...v1.9.5.270102.9) - 2027-01-02
+
+- 简洁大字版搜索增加半透明悬浮提示：搜索中显示转圈，超时或失败时显示 X 与「搜索失败」；搜索期间保留原有结果且可正常操作，新结果返回后才替换。
+
+## [1.9.5.270102.8](https://github.com/Markjinli/lx-music-mobile-local/compare/v1.9.5.270102.7...v1.9.5.270102.8) - 2027-01-02
+
+- 简洁大字版 Dock 中央播放按钮按 HTML Demo 复刻：64px 圆形、28px 图标，暂停图标改为两条细圆角竖条，播放图标改为三角形，去掉外圈描边。
+
+## [1.9.5.270102.7](https://github.com/Markjinli/lx-music-mobile-local/compare/v1.9.5.270102.6...v1.9.5.270102.7) - 2027-01-02
+
+- 简洁大字版播放页底部按钮改为胶囊工具条（上一首 / 播放模式 / 下一首），Dock 中央播放按钮去掉「播放 / 暂停」文字，只保留图标。
+
+## [1.9.5.270102.6](https://github.com/Markjinli/lx-music-mobile-local/compare/v1.9.5.270102.5...v1.9.5.270102.6) - 2027-01-02
+
+- 简洁大字版播放页调整布局：去掉歌曲卡片边框，中间显示 4 句滚动歌词（上一句半透明、当前句加粗加大、后两句正常），上一首 / 播放模式 / 下一首按钮移到底部靠近 Dock。
+
+## [1.9.5.270102.5](https://github.com/Markjinli/lx-music-mobile-local/compare/v1.9.5.270102.4...v1.9.5.270102.5) - 2027-01-02
+
+- 简洁大字版播放页改为歌曲卡片，展示真实封面、歌名、歌手、专辑和播放状态；歌曲列表卡片也支持显示真实封面。
+
 ## [1.9.5.270102.4](https://github.com/Markjinli/lx-music-mobile-local/compare/v1.9.5.270102.3...v1.9.5.270102.4) - 2027-01-02
 
 - 修复内置更新重复安装旧版 APK 的问题：安装包改为按版本号命名，下载前删除旧文件，并校验下载状态码与文件大小，避免把上次缓存的 APK 当成新版本安装。
