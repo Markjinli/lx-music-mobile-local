@@ -6,6 +6,10 @@ Project versioning adheres to [Semantic Versioning](http://semver.org/).
 Commit convention is based on [Conventional Commits](http://conventionalcommits.org).
 Change log format is based on [Keep a Changelog](http://keepachangelog.com/).
 
+## [1.9.5.270102.4](https://github.com/Markjinli/lx-music-mobile-local/compare/v1.9.5.270102.3...v1.9.5.270102.4) - 2027-01-02
+
+- 修复内置更新重复安装旧版 APK 的问题：安装包改为按版本号命名，下载前删除旧文件，并校验下载状态码与文件大小，避免把上次缓存的 APK 当成新版本安装。
+
 ## [1.9.5.270102.3](https://github.com/Markjinli/lx-music-mobile-local/compare/v1.9.5.270102.2...v1.9.5.270102.3) - 2027-01-02
 
 - 在「设置 → 播放设置」新增「播放歌曲时自动下载」「自动切换音源」两个开关，默认开启，可随时关闭。

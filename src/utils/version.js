@@ -1,5 +1,5 @@
 import { httpGet } from '@/utils/request'
-import { downloadFile, stopDownload, temporaryDirectoryPath } from '@/utils/fs'
+import { downloadFile, existsFile, stat, stopDownload, temporaryDirectoryPath, unlink } from '@/utils/fs'
 import { getSupportedAbis, installApk } from '@/utils/nativeModules/utils'
 import { APP_PROVIDER_NAME } from '@/config/constant'
 
@@ -102,7 +102,7 @@ export const getVersionInfo = async() => {
   } catch {}
 
   const results = await Promise.allSettled(
-    address.slice(1).map(([url, source]) => fetchVersionInfo(url, source))
+    address.slice(1).map(([url, source]) => fetchVersionInfo(url, source)),
   )
   const infos = []
   let lastErr
@@ -125,12 +125,20 @@ let downloadJobId = null
 const noop = (total, download) => {}
 let apkSavePath
 
+const getSavePath = (version) => {
+  const safeVersion = String(version).replace(/[^0-9A-Za-z._-]/g, '_')
+  return `${temporaryDirectoryPath}/lx-music-mobile-v${safeVersion}.apk`
+}
+
 export const downloadNewVersion = async(version, onDownload = noop) => {
   const abi = await getTargetAbi()
   const url = `https://github.com/${UPDATE_OWNER}/${UPDATE_REPO}/releases/download/v${version}/${APK_PREFIX}-v${version}-${abi}.apk`
-  let savePath = temporaryDirectoryPath + '/lx-music-mobile.apk'
+  const savePath = getSavePath(version)
 
   if (downloadJobId) stopDownload(downloadJobId)
+  downloadJobId = null
+  apkSavePath = null
+  await unlink(savePath).catch(() => {})
 
   const { jobId, promise } = downloadFile(url, savePath, {
     progressInterval: 500,
@@ -143,14 +151,30 @@ export const downloadNewVersion = async(version, onDownload = noop) => {
       onDownload(contentLength, bytesWritten)
     },
   })
+  // eslint-disable-next-line require-atomic-updates
   downloadJobId = jobId
-  return promise.then(() => {
+  return promise.then(async(result) => {
+    if (result?.statusCode != null && (result.statusCode < 200 || result.statusCode >= 300)) {
+      await unlink(savePath).catch(() => {})
+      throw new Error(`download failed: ${result.statusCode}`)
+    }
+    const fileInfo = await stat(savePath).catch(() => null)
+    if (!fileInfo?.size) {
+      await unlink(savePath).catch(() => {})
+      throw new Error('download failed: empty file')
+    }
     apkSavePath = savePath
     return updateApp()
+  }).catch(async(err) => {
+    await unlink(savePath).catch(() => {})
+    throw err
+  }).finally(() => {
+    // eslint-disable-next-line require-atomic-updates
+    downloadJobId = null
   })
 }
 
 export const updateApp = async() => {
-  if (!apkSavePath) throw new Error('apk Save Path is null')
+  if (!apkSavePath || !await existsFile(apkSavePath)) throw new Error('apk Save Path is null')
   await installApk(apkSavePath, APP_PROVIDER_NAME)
 }
